@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#150a33">
+<meta name="description" content="모두의메타클럽(Everyone’s Meta Club) — 네온 불빛으로 초대하는 3D 온라인 클럽. 레드카펫 입구와 야자수, DJ 부스와 대형 LED 무대, 회전 미러볼과 레이저 빔, 비트에 맞춰 빛나는 댄스 플로어, VIP 라운지와 칵테일 바, 포토존과 응원 전광판에서 춤추고 샴페인(3,000원)·DJ 샤라웃(3,000원)·VIP 후원(1,000~1,000,000원)을 즐기는 3D 웹앱.">
+<title>모두의메타클럽 — 3D 온라인 클럽</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="모두의메타클럽">
+<meta name="mobile-web-app-capable" content="yes">
+<meta property="og:title" content="모두의메타클럽 — 3D 온라인 클럽">
+<meta property="og:description" content="네온 불빛으로 초대하는 3D 온라인 클럽. 댄스 플로어 · DJ 부스 · 미러볼 · VIP 라운지 · 칵테일 바 · 포토존.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="./styles.css?v=1.0.0">
+</head>
+<body>
+<div id="app" class="app">
+
+  <!-- ───── 3D 무대 ───── -->
+  <div id="stage" class="stage" aria-label="3D 클럽 월드">
+    <canvas id="scene"></canvas>
+  </div>
+
+  <!-- 머리 위 이름표 · 말풍선 -->
+  <div id="labels" class="labels" aria-hidden="true">
+    <div id="playerBubble" class="bubble bubble--me" hidden><b data-i18n="label.me">나</b><span id="playerBubbleText"></span></div>
+    <div id="djBubble" class="bubble bubble--dj" hidden><b id="djBubbleName">DJ 루나</b><span id="djBubbleText"></span></div>
+  </div>
+
+  <!-- ───── 스플래시 ───── -->
+  <div id="splash" class="splash" role="dialog" aria-label="모두의메타클럽">
+    <div class="splash-inner">
+      <div class="splash-ball" aria-hidden="true"><span>🪩</span><i class="splash-ring"></i></div>
+      <p class="splash-title" data-i18n="brand.name">모두의메타클럽</p>
+      <p class="splash-sub"><span data-i18n="brand.sub">EVERYONE’S META CLUB</span> · <span data-i18n="splash.sub">클럽 문을 여는 중</span></p>
+      <p class="splash-dot" aria-hidden="true"><i></i></p>
+      <p class="splash-tip" data-i18n="splash.tip">잠시만 기다려 주세요 — 네온 불빛이 당신을 맞이합니다</p>
+    </div>
+    <p class="splash-brand"><i aria-hidden="true"></i><span data-i18n="splash.brand">원철프로그램연구소</span><i aria-hidden="true"></i></p>
+    <p class="splash-error" id="splashError" hidden></p>
+  </div>
+
+  <!-- ───── 상단 HUD ───── -->
+  <div id="hud" class="hud" hidden>
+    <div class="hud-row hud-row--main">
+      <div class="brand">
+        <span class="brand-ico" aria-hidden="true">🪩</span>
+        <div class="brand-text">
+          <b data-i18n="brand.name">모두의메타클럽</b>
+          <small data-i18n="brand.sub">EVERYONE’S META CLUB</small>
+        </div>
+      </div>
+      <div class="stats">
+        <span class="pill pill--vibe" data-i18n-title="hud.vibeTitle" title="누적 바이브 포인트"><span class="pill-ico">💜</span><span data-i18n="hud.vibe">바이브</span><b id="vibeTotal">0</b></span>
+        <span class="pill pill--dance" data-i18n-title="hud.todayDanceTitle" title="오늘 춘 횟수"><span class="pill-ico">💃</span><span class="pill-txt" data-i18n="hud.todayDance">오늘 춤</span><b id="danceToday">0</b></span>
+      </div>
+    </div>
+    <div class="hud-row hud-row--tools">
+      <button type="button" id="btnSound" class="tool-btn" aria-pressed="true" aria-label="BGM 끄기" title="BGM 끄기"><span id="soundIcon">🔊</span></button>
+      <button type="button" id="btnTrack" class="tool-btn" data-i18n-aria="hud.nextTrack" data-i18n-title="hud.nextTrack" aria-label="다음 트랙" title="다음 트랙">🎵</button>
+      <button type="button" id="btnLang" class="tool-btn tool-btn--lang" data-lang-toggle="switch" aria-label="Switch to English"><span class="lang-opt is-on">KO</span><i>/</i><span class="lang-opt">EN</span></button>
+      <button type="button" id="btnDeco" class="tool-btn" data-i18n-aria="hud.deco" data-i18n-title="hud.deco" aria-label="아바타 꾸미기" title="아바타 꾸미기">🎨</button>
+      <button type="button" id="btnChat" class="tool-btn tool-btn--chat" data-i18n-aria="hud.chat" data-i18n-title="hud.chat" aria-label="채팅" title="채팅"><span>💬</span><span class="chat-label" data-i18n="hud.chat">채팅</span><i id="chatBadge" class="chat-badge" hidden></i></button>
+      <button type="button" id="btnProfile" class="tool-btn" data-i18n-aria="hud.profile" data-i18n-title="hud.profile" aria-label="내 정보 · 설정" title="내 정보 · 설정">⚙️</button>
+    </div>
+  </div>
+
+  <!-- ───── 하단 조작 ───── -->
+  <div id="joystick" class="joy" aria-label="이동 조이스틱">
+    <span class="joy-arrow joy-arrow--u" aria-hidden="true">▲</span>
+    <span class="joy-arrow joy-arrow--d" aria-hidden="true">▼</span>
+    <span class="joy-arrow joy-arrow--l" aria-hidden="true">◀</span>
+    <span class="joy-arrow joy-arrow--r" aria-hidden="true">▶</span>
+    <div id="joyKnob" class="joy-knob"></div>
+  </div>
+
+  <div id="actions" class="actions" role="group" aria-label="캐릭터 행동" data-i18n-aria="actions.label">
+    <button type="button" id="btnDance1" class="act"><span class="act-ico">💃</span><b data-i18n="actions.dance1">스텝 댄스</b></button>
+    <button type="button" id="btnDance2" class="act"><span class="act-ico">🙌</span><b data-i18n="actions.dance2">점프 바이브</b></button>
+    <button type="button" id="btnDance3" class="act"><span class="act-ico">🪩</span><b data-i18n="actions.dance3">웨이브</b></button>
+    <button type="button" id="btnToast" class="act"><span class="act-ico">🥂</span><b data-i18n="actions.toast">건배하기</b></button>
+    <button type="button" id="btnChampagne" class="act act--gold act--wide"><span class="act-ico">🥂</span><b data-i18n="actions.champagne">샴페인 3,000원</b></button>
+    <button type="button" id="btnShoutout" class="act act--gold"><span class="act-ico">📢</span><b data-i18n="actions.shoutout">DJ 샤라웃</b></button>
+    <button type="button" id="btnVip" class="act act--gold"><span class="act-ico">👑</span><b data-i18n="actions.vip">VIP 테이블</b></button>
+  </div>
+
+  <button type="button" id="prompt" class="prompt" hidden></button>
+
+  <div id="floaters" class="floaters" aria-hidden="true"></div>
+  <div id="flash" class="flash" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ───── 모달: 아바타 꾸미기 ───── -->
+  <div id="decoModal" class="modal" hidden>
+    <div class="modal-backdrop" data-close="decoModal"></div>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="decoTitle">
+      <div class="sheet-head">
+        <h2 id="decoTitle" data-i18n="deco.title">🎨 아바타 꾸미기</h2>
+        <button type="button" class="sheet-x" data-close="decoModal" aria-label="닫기" data-i18n-aria="common.close">✕</button>
+      </div>
+      <div class="sheet-body">
+        <p class="sheet-lead" data-i18n="deco.lead">헤어 · 헤어색 · 의상 · 재킷 · 액세서리를 골라 나만의 클러버로 꾸며 보세요. 변경 사항은 바로 캐릭터에 반영됩니다.</p>
+        <div class="deco-tabs" id="decoTabs" role="tablist"></div>
+        <div class="deco-grid" id="decoGrid"></div>
+        <button type="button" id="btnDecoDone" class="btn btn-gold btn-block" data-i18n="deco.done">꾸미기 완료</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ───── 모달: 샴페인 / 칵테일 쏘기 ───── -->
+  <div id="champagneModal" class="modal" hidden>
+    <div class="modal-backdrop" data-close="champagneModal"></div>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="champagneTitle">
+      <div class="sheet-head">
+        <h2 id="champagneTitle" data-i18n="champagne.title">🥂 샴페인 · 칵테일 쏘기</h2>
+        <button type="button" class="sheet-x" data-close="champagneModal" aria-label="닫기" data-i18n-aria="common.close">✕</button>
+      </div>
+      <div class="sheet-body">
+        <p class="sheet-lead" data-i18n="champagne.lead">닉네임과 한마디를 적어 주세요. 결제하면 플로어 전체에 불꽃·네온 샴페인이 쏟아지고, 무대 대형 LED와 응원 전광판에 닉네임이 빛납니다.</p>
+        <div class="preview-card preview-card--champagne">
+          <div class="preview-art" aria-hidden="true"><span>🍾</span><i>🥂</i></div>
+          <div class="preview-text">
+            <span class="preview-label" data-i18n="champagne.name">닉네임</span>
+            <b id="champagnePreviewName">예) 클럽의밤</b>
+          </div>
+        </div>
+        <label class="field"><span data-i18n="champagne.name">닉네임</span>
+          <input id="champagneName" class="text-input" type="text" maxlength="14" placeholder="예) 클럽의밤" data-i18n-ph="champagne.namePh" autocomplete="off" enterkeyhint="next">
+        </label>
+        <label class="field"><span class="field-row"><span data-i18n="champagne.msg">한마디 (선택)</span><em class="char-count"><b id="champagneWishCount">0</b> / 40</em></span>
+          <textarea id="champagneMsg" class="wish-text" maxlength="40" rows="2" placeholder="예) 오늘 밤 다 같이 신나게 놀자!" data-i18n-ph="champagne.msgPh"></textarea>
+        </label>
+        <button type="button" id="btnPayChampagne" class="btn btn-gold btn-block">🥂 샴페인 쏘기 · 3,000원</button>
+        <p class="merit-bit" data-i18n="champagne.note">🥂 플로어 전체 불꽃·네온 샤워 + 전광판 표시 · 바이브 +25 · 웹에서는 테스트로 체험할 수 있어요</p>
+        <h3 class="list-title"><span data-i18n="champagne.listTitle">내가 쏜 샴페인</span> <span class="count-badge" id="champagneTotal">0</span></h3>
+        <div id="champagneList" class="offering-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ───── 모달: DJ 샤라웃 / 신청곡 전광판 ───── -->
+  <div id="shoutoutModal" class="modal" hidden>
+    <div class="modal-backdrop" data-close="shoutoutModal"></div>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="shoutoutTitle">
+      <div class="sheet-head">
+        <h2 id="shoutoutTitle" data-i18n="shoutout.title">📢 DJ 샤라웃 · 신청곡 전광판</h2>
+        <button type="button" class="sheet-x" data-close="shoutoutModal" aria-label="닫기" data-i18n-aria="common.close">✕</button>
+      </div>
+      <div class="sheet-body">
+        <p class="sheet-lead" data-i18n="shoutout.lead">DJ에게 전하고 싶은 말이나 신청곡을 적어 주세요. 무대 대형 LED 전광판에 내 닉네임과 메시지가 10초 동안 빛납니다.</p>
+        <div class="preview-card preview-card--shoutout">
+          <div class="preview-marquee" aria-hidden="true"><span>📢</span><b>LED SCREEN</b><i>D J &nbsp; S H O U T O U T</i></div>
+        </div>
+        <label class="field"><span data-i18n="shoutout.name">닉네임</span>
+          <input id="shoutoutName" class="text-input" type="text" maxlength="14" placeholder="예) 비트마스터" data-i18n-ph="shoutout.namePh" autocomplete="off" enterkeyhint="next">
+        </label>
+        <label class="field"><span class="field-row"><span data-i18n="shoutout.msg">메시지 · 신청곡</span><em class="char-count"><b id="shoutoutMsgCount">0</b> / 30</em></span>
+          <textarea id="shoutoutMsg" class="wish-text" maxlength="30" rows="2" placeholder="예) 다음 곡은 신나는 하우스로 틀어 주세요!" data-i18n-ph="shoutout.msgPh"></textarea>
+        </label>
+        <button type="button" id="btnPayShoutout" class="btn btn-gold btn-block">📢 DJ 샤라웃 보내기 · 3,000원</button>
+        <p class="merit-bit" data-i18n="shoutout.note">📢 무대 LED에 내 닉네임과 메시지가 10초간 표시 · 바이브 +20 · 웹에서는 테스트로 체험할 수 있어요</p>
+        <h3 class="list-title"><span data-i18n="shoutout.listTitle">내가 보낸 DJ 샤라웃</span></h3>
+        <div id="shoutoutList" class="offering-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ───── 모달: VIP 테이블 / 후원 박스 ───── -->
+  <div id="vipModal" class="modal" hidden>
+    <div class="modal-backdrop" data-close="vipModal"></div>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="vipTitle">
+      <div class="sheet-head">
+        <h2 id="vipTitle" data-i18n="vip.title">👑 VIP 테이블 · 후원 박스</h2>
+        <button type="button" class="sheet-x" data-close="vipModal" aria-label="닫기" data-i18n-aria="common.close">✕</button>
+      </div>
+      <div class="sheet-body">
+        <p class="sheet-lead" data-i18n="vip.lead">VIP 라운지 입장과 후원을 보내 보세요. 골든 스포트라이트와 컨페티가 쏟아지고, 응원 전광판에 이름이 등재됩니다.</p>
+        <div class="field-label" data-i18n="vip.typeLabel">종류</div>
+        <div class="type-picker" id="vipTypes" role="radiogroup" aria-label="VIP · 후원 종류" data-i18n-aria="vip.typeLabel"></div>
+        <div class="field-label" data-i18n="vip.amountLabel">금액</div>
+        <div class="amount-grid" id="vipAmountGrid" role="group" aria-label="금액" data-i18n-aria="vip.amountLabel"></div>
+        <input id="vipCustom" class="text-input" type="tel" inputmode="numeric" maxlength="7" placeholder="직접 입력 (1,000 ~ 1,000,000원)" data-i18n-ph="vip.customPh" autocomplete="off">
+        <p class="amount-hint" id="vipPlayHint" hidden data-i18n="vip.playHint">Google Play 앱에서는 아래 금액 버튼(1,000원~700,000원) 중에서 선택해 주세요.</p>
+        <div class="field-grid">
+          <label class="field"><span data-i18n="vip.name">이름 · 닉네임</span>
+            <input id="vipName" class="text-input" type="text" maxlength="14" placeholder="예) 클럽의밤" data-i18n-ph="vip.namePh" autocomplete="off"></label>
+          <label class="field"><span data-i18n="vip.wish">응원 메시지 (선택)</span>
+            <textarea id="vipWish" class="wish-text" maxlength="40" rows="1" placeholder="예) 우리 팀 오늘 밤 최고!" data-i18n-ph="vip.wishPh"></textarea></label>
+        </div>
+        <div class="total-row"><span data-i18n="vip.total">보낼 금액</span><b id="vipTotal">1,000원</b></div>
+        <button type="button" id="btnPayVip" class="btn btn-gold btn-block">VIP 테이블 보내기 · 1,000원</button>
+        <p class="merit-bit" data-i18n="vip.note">👑 VIP 라운지 골든 스포트라이트 + 전광판 등재 · 바이브 +30 · 웹에서는 테스트로 체험할 수 있어요</p>
+        <h3 class="list-title"><span data-i18n="vip.listTitle">내 VIP · 후원 내역</span></h3>
+        <div id="vipList" class="offering-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ───── 모달: 실시간 채팅 ───── -->
+  <div id="chatModal" class="modal" hidden>
+    <div class="modal-backdrop" data-close="chatModal"></div>
+    <section class="sheet sheet--chat" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+      <div class="sheet-head">
+        <h2 id="chatTitle" data-i18n="chat.title">실시간 채팅</h2>
+        <button type="button" class="sheet-x" data-close="chatModal" aria-label="닫기" data-i18n-aria="common.close">✕</button>
+      </div>
+      <div class="sheet-body sheet-body--chat">
+        <p class="sheet-lead" data-i18n="chat.lead">지금 이 클럽에 함께한 클러버들과 이야기를 나눠 보세요.</p>
+        <div id="chatList" class="chat-list" aria-live="polite"></div>
+        <div class="chat-input-row">
+          <input id="chatInput" class="text-input" type="text" maxlength="80" placeholder="메시지 보내기... (최대 80자)" data-i18n-ph="chat.placeholder" autocomplete="off" enterkeyhint="send">
+          <button type="button" id="btnChatSend" class="btn btn-gold" data-i18n="chat.send">보내기</button>
+        </div>
+        <p class="merit-bit" data-i18n="chat.note">이 기기의 다른 탭·창과도 실시간으로 연결됩니다</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ───── 모달: 내 정보 · 설정 ───── -->
+  <div id="settingsModal" class="modal" hidden>
+    <div class="modal-backdrop" data-close="settingsModal"></div>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="sheet-head">
+        <h2 id="settingsTitle" data-i18n="settings.title">내 정보 · 설정</h2>
+        <button type="button" class="sheet-x" data-close="settingsModal" aria-label="닫기" data-i18n-aria="common.close">✕</button>
+      </div>
+      <div class="sheet-body">
+        <p class="sheet-lead" data-i18n="settings.lead">클럽에서 부를 닉네임과 아바타를 정할 수 있습니다.</p>
+        <label class="field"><span data-i18n="settings.name">닉네임</span>
+          <div class="input-row">
+            <input id="settingsName" class="text-input" type="text" maxlength="14" placeholder="예) 클럽의밤" data-i18n-ph="settings.namePh" autocomplete="off">
+            <button type="button" id="btnNameDice" class="btn-dice" data-i18n-aria="settings.dice" data-i18n-title="settings.dice" aria-label="닉네임 추천" title="닉네임 추천">🎲</button>
+          </div>
+        </label>
+        <p class="settings-stats" id="settingsStats">—</p>
+        <button type="button" id="btnSettingsDeco" class="btn btn-gold btn-block" data-i18n="settings.decoBtn">🎨 아바타 꾸미기</button>
+        <label class="field field--range"><span class="field-row"><span data-i18n="settings.volume">BGM 음량</span></span>
+          <input id="settingsVolume" class="range" type="range" min="0" max="100" step="5" value="60">
+        </label>
+        <p class="merit-bit" data-i18n="settings.note">모두의메타클럽(Everyone’s Meta Club)은 원철프로그램연구소가 만든 3D 온라인 클럽입니다. 모든 기록은 이 기기에 저장됩니다.</p>
+        <button type="button" id="btnSettingsSave" class="btn btn-gold btn-block" data-i18n="settings.save">저장하고 닫기</button>
+        <button type="button" id="btnSettingsReset" class="btn btn-ghost btn-block" data-i18n="settings.reset">내 기록 초기화</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ───── 모달: 결제 확인 (웹 테스트 / Google Play 인앱결제 호환) ───── -->
+  <div id="payModal" class="modal modal--center" hidden>
+    <div class="modal-backdrop" data-close="payModal"></div>
+    <section class="pay-sheet" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+      <h2 id="payTitle" class="pay-title" data-i18n="pay.title">결제 확인</h2>
+      <div class="pay-row"><span data-i18n="pay.item">상품</span><b id="payItemName">—</b></div>
+      <div class="pay-row pay-row--price"><span data-i18n="pay.price">결제 금액</span><b id="payPriceVal">—</b></div>
+      <p class="pay-note" id="payNote">테스트 버전에서는 실제 결제가 이루어지지 않습니다.</p>
+      <button type="button" id="btnPayConfirm" class="btn btn-gold btn-block">결제하기</button>
+      <button type="button" id="btnPayCancel" class="btn btn-ghost btn-block" data-i18n="pay.cancel">취소</button>
+    </section>
+  </div>
+
+</div>
+<script type="module" src="./js/main.js?v=1.0.0"></script>
+</body>
+</html>

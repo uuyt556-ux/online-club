@@ -1,0 +1,25 @@
+{
+  "id": "/online-club/",
+  "name": "모두의메타클럽 — Everyone’s Meta Club",
+  "short_name": "모두의메타클럽",
+  "description": "모두의메타클럽(Everyone’s Meta Club) — 네온 불빛으로 초대하는 3D 온라인 클럽. 레드카펫 입구와 야자수, DJ 부스와 대형 LED 무대, 회전 미러볼과 레이저 빔, 비트에 맞춰 빛나는 댄스 플로어, VIP 라운지와 칵테일 바, 포토존과 응원 전광판에서 춤추고 샴페인(3,000원)·DJ 샤라웃(3,000원)·VIP 후원(1,000~1,000,000원)을 즐기는 3D 웹앱.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0d0724",
+  "theme_color": "#150a33",
+  "categories": ["entertainment", "music"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "샴페인 쏘기", "short_name": "샴페인", "url": "./?view=champagne", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "DJ 샤라웃", "short_name": "샤라웃", "url": "./?view=shoutout", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
