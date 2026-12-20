@@ -1,5 +1,5 @@
 /* ============================================================
-   모두의메타클럽 (Everyone’s Meta Club) v1.0.0 — 메인 게임 로직
+   FOXY (3D Online Club) v1.0.1 — 메인 게임 로직
    ============================================================ */
 import * as THREE from '../vendor/three.module.min.js';
 import { buildWorld, LAYOUT } from './world.js';
@@ -187,7 +187,7 @@ function spawnSparkle(p, color = 0xffe07a, count = 20, spread = 1.2) {
     vel.push([Math.cos(a) * Math.cos(b) * spread * (0.5 + Math.random()), (0.8 + Math.random() * 1.2) * spread, Math.sin(a) * Math.cos(b) * spread * (0.5 + Math.random())]);
   }
   geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-  const mat = new THREE.PointsMaterial({ color, size: 0.24, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+  const mat = new THREE.PointsMaterial({ color, size: 0.24, map: world.T.dot, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
   const pts = new THREE.Points(geo, mat);
   scene.add(pts);
   fxList.push({
@@ -260,12 +260,12 @@ function playerChest() { return _v.set(pos.x, playerY, pos.z); }
 
 /* ─────────── 상태 · 토스트 · 플로터 ─────────── */
 let toastTimer = null;
+let toastUntil = 0;
 function toast(msg, ms = 2600) {
   const el = $('toast');
   el.textContent = msg;
   el.classList.add('is-show');
-  if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('is-show'), ms);
+  toastUntil = elapsed + ms / 1000; /* v1.0.1: 게임 시간(dt) 기준 — 저프레임·일시정지에도 안정적 */
 }
 function floater(text) {
   const el = document.createElement('span');
@@ -439,6 +439,15 @@ function findPrompt() {
   if (dist(dp.x, dp.z) < dp.r) cands.push({ type: 'dj', key: 'prompt.dj', d: dist(dp.x, dp.z) });
   if (dist(vp.x, vp.z) < vp.r) cands.push({ type: 'vip', key: 'prompt.vip', d: dist(vp.x, vp.z) });
   if (dist(pp.x, pp.z) < pp.r) cands.push({ type: 'photo', key: 'prompt.photo', d: dist(pp.x, pp.z) });
+  /* v1.0.1 — 당구다이 3대(🎱) · 네온 전자 다트 2대(🎯) */
+  for (const b of LAYOUT.billiards) {
+    const d = dist(b.x, b.z);
+    if (d < b.r) cands.push({ type: 'billiards', key: 'prompt.billiards', d: d + 0.05, idx: b.idx });
+  }
+  for (const ds of LAYOUT.dart) {
+    const d = dist(ds.x, ds.z);
+    if (d < ds.r) cands.push({ type: 'dart', key: 'prompt.dart', d, machine: ds.machine });
+  }
   let bestSeat = null, bd = 1.75;
   for (const s of world.seatSpots) {
     const d = Math.hypot(x - s.standX, z - s.standZ);
@@ -452,7 +461,7 @@ function findPrompt() {
 function refreshPromptUI() {
   const el = $('prompt');
   if (!promptType) { el.hidden = true; return; }
-  const map = { stand: 'prompt.stand', sit: 'prompt.sit', bar: 'prompt.bar', dj: 'prompt.dj', vip: 'prompt.vip', photo: 'prompt.photo' };
+  const map = { stand: 'prompt.stand', sit: 'prompt.sit', bar: 'prompt.bar', dj: 'prompt.dj', vip: 'prompt.vip', photo: 'prompt.photo', billiards: 'prompt.billiards', dart: 'prompt.dart' };
   el.textContent = t(map[promptType]);
   el.dataset.type = promptType;
   el.hidden = false;
@@ -478,6 +487,8 @@ function execPrompt(type) {
   if (type === 'dj') { openShoutoutModal(); return; }
   if (type === 'vip') { openVipModal(); return; }
   if (type === 'photo') { actPhoto(); return; }
+  if (type === 'billiards') { const p = findPrompt(); actBilliards(p); return; }
+  if (type === 'dart') { const p = findPrompt(); actDart(p); return; }
 }
 
 /* ─────────── 우측 하단 액션 ─────────── */
@@ -502,7 +513,7 @@ function actDance(n) {
 }
 function actToast() {
   standIfSitting(); cancelMotion(true);
-  const now = performance.now() / 1000;
+  const now = elapsed; /* v1.0.1: 게임 시간(dt 누적) — 일시정지·프레임 지연과 무관 */
   avatar.setState('toast', true);
   motionUntil = now + 2.2;
   showPlayerBubble('🥂 ' + (getLocale() === 'ko' ? '건배!' : 'Cheers!'), 2100);
@@ -514,7 +525,7 @@ function actToast() {
 }
 function actPhoto() {
   standIfSitting(); cancelMotion(true);
-  const now = performance.now() / 1000;
+  const now = elapsed; /* v1.0.1: 게임 시간(dt 누적) — 일시정지·프레임 지연과 무관 */
   avatar.setState('pose', true);
   motionUntil = now + 2.3;
   Sfx.play('shutter');
@@ -527,6 +538,163 @@ function actPhoto() {
   spawnSymbols({ x: pos.x, y: playerY + 0.2, z: pos.z }, 2, '✦');
   addVibe(4, 'toast.photo');
 }
+/* ─────────── 🎱 당구 치기 · 🎯 다트 던지기 (v1.0.1) ─────────── */
+const DART_SECTORS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+let dartSeq = null;
+let billiardSoundAt = 0;
+
+/* 아바타 손에 드는 당구 큐대 (로컬 +Z = 팁 방향) */
+const cueStick = (() => {
+  const g = new THREE.Group();
+  const part = (geo, mat, z) => { const m = new THREE.Mesh(geo, mat); m.rotation.x = Math.PI / 2; m.position.z = z; g.add(m); return m; };
+  part(new THREE.CylinderGeometry(0.024, 0.03, 0.36, 8), new THREE.MeshStandardMaterial({ color: 0x141220, roughness: 0.6 }), -0.54);
+  part(new THREE.CylinderGeometry(0.03, 0.028, 0.04, 8), new THREE.MeshStandardMaterial({ color: 0xffc83a, metalness: 0.8, roughness: 0.3 }), -0.35);
+  part(new THREE.CylinderGeometry(0.012, 0.024, 1.0, 8), new THREE.MeshStandardMaterial({ color: 0xc99a5a, roughness: 0.5, metalness: 0.1, emissive: 0x2a1a08, emissiveIntensity: 0.5 }), 0.17);
+  part(new THREE.CylinderGeometry(0.014, 0.012, 0.06, 8), new THREE.MeshBasicMaterial({ color: 0x4ce8ff, toneMapped: false }), 0.70);
+  g.visible = false;
+  return g;
+})();
+avatar.root.add(cueStick);
+
+function cuePull(s) {
+  if (s >= 0.30 && s < 0.92) { const p = (s - 0.30) / 0.62; return Math.abs(Math.sin(p * Math.PI * 2)) * (0.5 + 0.5 * p); }
+  if (s >= 0.92 && s < 1.10) { const q = (s - 0.92) / 0.18; return -0.5 * Math.sin(q * Math.PI / 2); }
+  if (s >= 1.10) return -0.5 * Math.exp(-(s - 1.10) * 2.2);
+  return 0;
+}
+
+function actBilliards(spot) {
+  const idx = spot && spot.idx !== undefined ? spot.idx : 0;
+  standIfSitting(); cancelMotion(true);
+  const tb = LAYOUT.billiards.find((b) => b.idx === idx) || LAYOUT.billiards[0];
+  const now = elapsed; /* v1.0.1: 게임 시간(dt 누적) — 일시정지·프레임 지연과 무관 */
+  avatar.setState('billiards', true);
+  motionUntil = now + 3.9;
+  targetRotY = Math.atan2(tb.x - pos.x, tb.z - pos.z);
+  rotY = targetRotY;
+  dartSeq = null;
+  world.billiardsBreak(idx);
+  billiardSoundAt = now + 1.0; /* 공을 치는 순간(aim 1초 뒤) 큐 소리 */
+  Sfx.play('click');
+  addVibe(4, 'toast.billiards', { n: 4 });
+}
+
+function makeDartMesh(color) {
+  const g = new THREE.Group();
+  const steel = new THREE.MeshStandardMaterial({ color: 0xd8d8e8, metalness: 0.8, roughness: 0.3 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xffc83a, metalness: 0.85, roughness: 0.25, emissive: 0x4a3206, emissiveIntensity: 0.5 });
+  const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.011, 0.12, 6), steel);
+  tip.rotation.x = Math.PI / 2; tip.position.z = 0.03; g.add(tip);
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.011, 0.075, 8), gold);
+  barrel.rotation.x = Math.PI / 2; barrel.position.z = -0.07; g.add(barrel);
+  const fm = new THREE.MeshBasicMaterial({ color, toneMapped: false, side: THREE.DoubleSide });
+  const f1 = new THREE.Mesh(new THREE.BoxGeometry(0.002, 0.08, 0.1), fm); f1.position.z = -0.16; g.add(f1);
+  const f2 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.002, 0.1), fm); f2.position.z = -0.16; g.add(f2);
+  g.scale.setScalar(1.5); /* 작은 다트를 보기 좋게 1.5배 */
+  return g;
+}
+function spawnFlash(p, color = 0xffffff, size = 1.5) {
+  const mat = new THREE.SpriteMaterial({ map: world.T.glow, color, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending });
+  const sp = new THREE.Sprite(mat); sp.position.set(p.x, p.y, p.z); sp.scale.set(size, size, 1); scene.add(sp);
+  fxList.push({
+    t: 0, dur: 0.34,
+    update(dt) { this.t += dt; const u = Math.min(1, this.t / this.dur); sp.scale.set(size * (0.35 + 0.9 * u), size * (0.35 + 0.9 * u), 1); mat.opacity = 0.95 * (1 - u); },
+    dispose() { scene.remove(sp); mat.dispose(); }
+  });
+}
+function spawnDartThrow(from, to, color, onHit) {
+  const dart = makeDartMesh(color);
+  dart.position.copy(from);
+  scene.add(dart);
+  dart.lookAt(to.x, to.y, to.z);
+  const dur = 0.24;
+  let hit = false;
+  fxList.push({
+    t: 0, dur: dur + 3.0,
+    update(dt) {
+      this.t += dt;
+      if (!hit) {
+        const u = Math.min(1, this.t / dur);
+        dart.position.lerpVectors(from, to, u);
+        dart.position.y += Math.sin(u * Math.PI) * 0.07;
+        if (u >= 1) {
+          hit = true;
+          dart.position.set(to.x, to.y, to.z);
+          dart.lookAt(to.x - 0.12, to.y, to.z); /* 팁이 과녁으로 박히도록 */
+          if (onHit) onHit();
+        }
+      }
+    },
+    dispose() { scene.remove(dart); }
+  });
+}
+function rollDartOutcome() {
+  const r = Math.random();
+  const k = Math.floor(Math.random() * 20);
+  const sector = DART_SECTORS[k];
+  const base = k * (Math.PI * 2 / 20);
+  const jit = (Math.random() - 0.5) * 0.11;
+  if (r < 0.045) return { kind: 'bull', sector, score: 50, rfrac: Math.random() * 0.02, ang: Math.random() * Math.PI * 2 };
+  if (r < 0.11) return { kind: 'outerbull', sector, score: 25, rfrac: 0.06 + Math.random() * 0.03, ang: Math.random() * Math.PI * 2 };
+  if (r < 0.27) return { kind: 'triple', sector, score: sector * 3, rfrac: 0.57 + Math.random() * 0.04, ang: base + jit };
+  if (r < 0.53) return { kind: 'double', sector, score: sector * 2, rfrac: 0.94 + Math.random() * 0.045, ang: base + jit };
+  if (r < 0.955) return { kind: 'single', sector, score: sector, rfrac: Math.random() < 0.5 ? 0.2 + Math.random() * 0.3 : 0.68 + Math.random() * 0.22, ang: base + jit };
+  return { kind: 'miss', sector, score: 0, rfrac: 1.13 + Math.random() * 0.1, ang: Math.random() * Math.PI * 2 };
+}
+function dartLabel(o) {
+  if (o.kind === 'bull') return { long: t('dart.bull'), short: 'BULL 50' };
+  if (o.kind === 'outerbull') return { long: t('dart.outerbull'), short: 'BULL 25' };
+  if (o.kind === 'triple') return { long: t('dart.triple', { s: o.sector }), short: 'T' + o.sector + ' ' + o.score };
+  if (o.kind === 'double') return { long: t('dart.double', { s: o.sector }), short: 'D' + o.sector + ' ' + o.score };
+  if (o.kind === 'single') return { long: t('dart.single', { s: o.sector }), short: 'S' + o.sector + ' ' + o.score };
+  return { long: t('dart.miss'), short: 'MISS' };
+}
+function dartTargetPoint(machineIdx, o) {
+  const db = world.dartBoard;
+  const bz = db.z[machineIdx] !== undefined ? db.z[machineIdx] : db.z[0];
+  const rad = o.rfrac * db.r;
+  return { x: db.x + 0.05, y: db.y + Math.cos(o.ang) * rad, z: bz - Math.sin(o.ang) * rad };
+}
+function actDart(spot) {
+  const m = spot && spot.machine !== undefined ? spot.machine : 0;
+  standIfSitting(); cancelMotion(true);
+  const bz = world.dartBoard.z[m] !== undefined ? world.dartBoard.z[m] : world.dartBoard.z[0];
+  const now = elapsed; /* v1.0.1: 게임 시간(dt 누적) — 일시정지·프레임 지연과 무관 */
+  avatar.setState('dart', true);
+  motionUntil = now + 4.55;
+  targetRotY = Math.atan2(world.dartBoard.x - pos.x, bz - pos.z);
+  rotY = targetRotY;
+  billiardSoundAt = 0;
+  const throws = [0, 1, 2].map((i) => {
+    const at = 0.25 + i * 1.2 + 0.50;
+    return { at, outcome: rollDartOutcome(), launched: false, landed: false };
+  });
+  dartSeq = { t: 0, machine: m, throws, total: 0, done: 0, finished: false, lastHitT: 0 };
+  Sfx.play('click');
+}
+function launchDart(seq, th) {
+  const from = handWorldPos(avatar, 1);
+  from.x += 0.04; from.y += 0.06;
+  const to = dartTargetPoint(seq.machine, th.outcome);
+  const cols = [0xff5fc8, 0x49e6ff, 0xffd23f];
+  const i = seq.throws.indexOf(th);
+  spawnDartThrow(from, to, cols[i % cols.length], () => {
+    if (dartSeq !== seq || th.landed) { spawnSparkle({ x: to.x + 0.06, y: to.y, z: to.z }, 0xffe07a, 8, 0.6); return; }
+    th.landed = true; seq.done++; seq.lastHitT = seq.t;
+    const o = th.outcome;
+    const score = o.kind === 'miss' ? 0 : o.score;
+    const lb = dartLabel(o);
+    seq.total += score;
+    world.dartHit(seq.machine, score, seq.total, lb.short);
+    Sfx.play('dart');
+    const bull = o.kind === 'bull' || o.kind === 'outerbull';
+    spawnSparkle({ x: to.x + 0.06, y: to.y, z: to.z }, bull ? 0xffd23f : 0xff8fd0, o.kind === 'miss' ? 8 : 16, 0.9);
+    spawnFlash({ x: to.x + 0.08, y: to.y, z: to.z }, bull ? 0xffe07a : 0x8defff, o.kind === 'miss' ? 0.9 : 1.5);
+    if (score > 0) addVibe(5, 'toast.dartHit', { label: lb.long, score });
+    else toast(t('toast.dartMiss'));
+  });
+}
+
 function actTrack() {
   const idx = Sfx.nextTrack();
   save.track = idx; persist();
@@ -691,7 +859,7 @@ function submitChampagne() {
     sku: 'club_champagne_3000',
     onConfirm: () => {
       closeModal('champagneModal');
-      const now = performance.now() / 1000;
+      const now = elapsed; /* v1.0.1: 게임 시간(dt 누적) — 일시정지·프레임 지연과 무관 */
       standIfSitting(); cancelMotion(true);
       avatar.setState('toast', true);
       motionUntil = now + 2.8;
@@ -741,7 +909,7 @@ function submitShoutout() {
     sku: 'club_shoutout_3000',
     onConfirm: () => {
       closeModal('shoutoutModal');
-      const now = performance.now() / 1000;
+      const now = elapsed; /* v1.0.1: 게임 시간(dt 누적) — 일시정지·프레임 지연과 무관 */
       standIfSitting(); cancelMotion(true);
       avatar.setState('dance2', true);
       motionUntil = now + 2.6;
@@ -839,7 +1007,7 @@ function submitVip() {
     sku: `club_vip_${amt}`,
     onConfirm: () => {
       closeModal('vipModal');
-      const now = performance.now() / 1000;
+      const now = elapsed; /* v1.0.1: 게임 시간(dt 누적) — 일시정지·프레임 지연과 무관 */
       standIfSitting(); cancelMotion(true);
       avatar.setState('toast', true);
       motionUntil = now + 2.6;
@@ -923,7 +1091,7 @@ function saveSettings() {
 /* ─────────── HUD · 언어 · 사운드 ─────────── */
 function refreshLocaleUI() {
   applyI18n();
-  document.title = getLocale() === 'ko' ? '모두의메타클럽 — 3D 온라인 클럽' : 'Everyone’s Meta Club — 3D Online Club';
+  document.title = getLocale() === 'ko' ? 'FOXY — 3D 온라인 클럽' : 'FOXY — 3D Online Club';
   $('soundIcon').textContent = Sfx.isEnabled() ? '🔊' : '🔇';
   $('btnSound').setAttribute('aria-pressed', String(Sfx.isEnabled()));
   $('btnSound').setAttribute('title', t(Sfx.isEnabled() ? 'hud.soundOn' : 'hud.soundOff'));
@@ -1094,10 +1262,11 @@ function loop(nowMs) {
     avatar.setState('walk');
     avatar.update(dt, tSec, speed, { beat });
   } else {
-    if (motionUntil && nowMs / 1000 > motionUntil) {
+    if (motionUntil && elapsed > motionUntil) {
       motionUntil = 0;
       if (!currentSit) avatar.setState('idle', false);
     }
+    if (toastUntil && elapsed > toastUntil) { toastUntil = 0; $('toast').classList.remove('is-show'); }
     if (!currentSit && avatar.getState() === 'walk') avatar.setState('idle', false);
     if (currentSit) avatar.update(dt, tSec, 0, { seatDrop: -0.30, beat });
     else avatar.update(dt, tSec, 0, { beat });
@@ -1117,6 +1286,35 @@ function loop(nowMs) {
   avatar.root.rotation.y = rotY;
   playerShadow.position.set(pos.x, playerY + 0.035, pos.z);
   playerShadow.visible = !inHall(pos.x, pos.z) || true;
+
+  /* 🎱 당구 큐대 · 🎯 다트 3발 시퀀스 (v1.0.1) — 이동 시 즉시 복귀 */
+  {
+    const stNow2 = avatar.getState();
+    const onCue = stNow2 === 'billiards';
+    cueStick.visible = onCue;
+    if (onCue) {
+      const pull = cuePull(avatar.getStateT());
+      cueStick.position.set(0.16, 0.80 + pull * 0.05, 0.18 - pull * 0.34);
+      cueStick.rotation.x = 0.13;
+      cueStick.rotation.y = -0.05;
+    }
+    if (!onCue) world.cancelBilliardsAim();
+    if (billiardSoundAt && elapsed >= billiardSoundAt) { billiardSoundAt = 0; Sfx.play('cue'); }
+    if (dartSeq) {
+      if (stNow2 !== 'dart') { dartSeq = null; }
+      else {
+        const seq = dartSeq;
+        seq.t += dt;
+        for (const th of seq.throws) {
+          if (!th.launched && seq.t >= th.at) { th.launched = true; launchDart(seq, th); }
+        }
+        if (!seq.finished && seq.done >= 3 && seq.t >= seq.lastHitT + 0.55) {
+          seq.finished = true;
+          addVibe(10, 'toast.dartDone', { total: seq.total });
+        }
+      }
+    }
+  }
 
   /* 춤추는 동안 음표·별 파티클 */
   const pst = avatar.getState();
@@ -1274,6 +1472,8 @@ window.__club = {
       cam: { yaw: +camYaw.toFixed(2), pitch: +camPitch.toFixed(2), dist: +camDist.toFixed(1), x: +camera.position.x.toFixed(1), y: +camera.position.y.toFixed(1), z: +camera.position.z.toFixed(1) },
       modal: modalStack[modalStack.length - 1] || null,
       banners: world.debug(),
+      cue: cueStick.visible,
+      dartSeq: dartSeq ? { t: +dartSeq.t.toFixed(2), machine: dartSeq.machine, total: dartSeq.total, done: dartSeq.done, finished: dartSeq.finished, throws: dartSeq.throws.map((th) => ({ kind: th.outcome.kind, sector: th.outcome.sector, score: th.outcome.score, launched: th.launched, landed: th.landed })) } : null,
       meshes: (() => { let n = 0; scene.traverse((o) => { if (o.isMesh || o.isPoints || o.isSprite) n++; }); return n; })()
     };
   },
@@ -1303,6 +1503,15 @@ window.__club = {
     else if (name === 'champagne') openChampagneModal();
     else if (name === 'shoutout') openShoutoutModal();
     else if (name === 'vip') openVipModal();
+    else if (name === 'billiards') {
+      const p = findPrompt();
+      if (p && p.type === 'billiards') actBilliards(p);
+      else { let bi = 0, bd = 1e9; for (const b of LAYOUT.billiards) { const d = Math.hypot(pos.x - b.x, pos.z - b.z); if (d < bd) { bd = d; bi = b.idx; } } actBilliards({ idx: bi }); }
+    } else if (name === 'dart') {
+      const p = findPrompt();
+      if (p && p.type === 'dart') actDart(p);
+      else { let mi = 0, md = 1e9; for (const d of LAYOUT.dart) { const v = Math.hypot(pos.x - d.x, pos.z - d.z); if (v < md) { md = v; mi = d.machine; } } actDart({ machine: mi }); }
+    }
     else if (name === 'stand') { standIfSitting(); }
   },
   closeModal(id) { closeModal(id); },

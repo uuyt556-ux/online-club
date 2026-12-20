@@ -1,5 +1,5 @@
 /* ============================================================
-   모두의메타클럽 — 사운드 (Web Audio API 100% 코드 합성 · 자체 작곡)
+   FOXY — 사운드 (Web Audio API 100% 코드 합성 · 자체 작곡)
    · 일렉트로 하우스 / 신스웨이브 / 디스코 3트랙 (저작권 걱정 없음)
    · 박수 · 샴페인 · 레이저 · 샤라웃 · VIP 팡파레 · 포토 셔터 효과음
    · beatInfo(): 비트 위상/펄스 — 댄스 플로어·조명·아바타 싱크용
@@ -478,6 +478,16 @@ export const Sfx = (() => {
       sweepNoise(now, 0.45, 300, 5200, 0.24, 'bandpass', 1.2);
       tone(659.25, now + 0.32, 0.3, 'triangle', 0.12);
       tone(987.77, now + 0.40, 0.36, 'triangle', 0.12);
+    } else if (name === 'cue') {
+      /* 당구 큐: 큐볼 타격 "탁" + 펠트 짧은 마찰 */
+      tone(430, now, 0.07, 'triangle', 0.22, fxBus, 260);
+      noiseHit(now, 0.045, 0.22, 'bandpass', 1700, fxBus, 0.9);
+      tone(2600, now + 0.01, 0.05, 'sine', 0.06);
+    } else if (name === 'dart') {
+      /* 다트: 휙 + 과녁에 꼽히는 짧은 타격 */
+      sweepNoise(now, 0.09, 1800, 4200, 0.12, 'bandpass', 1.2);
+      noiseHit(now + 0.1, 0.035, 0.24, 'highpass', 3200, fxBus, 0.9);
+      tone(180, now + 0.1, 0.07, 'triangle', 0.18);
     } else if (name === 'step') {
       tone(150 + Math.random() * 40, now, 0.05, 'triangle', 0.03);
     }

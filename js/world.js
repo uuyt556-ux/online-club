@@ -1,10 +1,12 @@
 /* ============================================================
-   모두의메타클럽 (Everyone’s Meta Club) v1.0.0 — 3D 월드
+   FOXY (3D Online Club) v1.0.1 — 3D 월드
    야외 입구(네온 간판 · 레드카펫 · 벨벳 로프 · 야자수 · 네온 가로등)
    → 메인 댄스 플로어 & DJ 부스(대형 LED 무대 · 회전 미러볼 · 레이저 빔 ·
      움직이는 스포트라이트 · 스피커 타워 · 비트에 맞춰 빛나는 타일 플로어)
    → VIP 라운지(소파 · 샴페인 테이블 · 골든 스포트라이트)
    → 칵테일 바(바텐더 · 네온 병 진열대) → 포토존 / 응원 전광판
+   → 웨스트 라운지 존(v1.0.1): 당구다이 3대(🎱 브레이크샷) ·
+     벽면 라운지 소파 3세트(🪑 앉기) · 네온 전자 다트 머신 2대(🎯 3발)
    ============================================================ */
 import * as THREE from '../vendor/three.module.min.js';
 
@@ -23,7 +25,17 @@ export const LAYOUT = {
   barPoint: { x: 11.0, z: -7.2, r: 2.9 },
   djPoint: { x: 0, z: -20.6, r: 3.0 },
   vipPoint: { x: -8.3, z: -11.5, r: 2.7 },
-  photoPoint: { x: 12.5, z: 12.6, r: 2.6 }
+  photoPoint: { x: 12.5, z: 12.6, r: 2.6 },
+  /* v1.0.1 — 서쪽 빈 홀: 당구다이 3대(🎱) · 벽면 라운지 소파 · 네온 전자 다트 2대(🎯) */
+  billiards: [
+    { idx: 0, x: -11.6, z: 10.2, r: 2.9 },
+    { idx: 1, x: -11.6, z: 4.6, r: 2.9 },
+    { idx: 2, x: -11.6, z: -1.0, r: 2.9 }
+  ],
+  dart: [
+    { idx: 0, x: -15.75, z: 11.4, r: 1.8, machine: 0 },
+    { idx: 1, x: -15.75, z: 13.0, r: 1.8, machine: 1 }
+  ]
 };
 
 /* ── 작은 유틸 ── */
@@ -307,9 +319,9 @@ function makeTextures() {
     }
     g.shadowBlur = 0;
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillStyle = '#ffffff'; g.font = '900 86px "Noto Sans KR", "Malgun Gothic", sans-serif';
+    g.fillStyle = '#ffffff'; g.font = '900 122px "Noto Sans KR", "Malgun Gothic", sans-serif';
     g.shadowColor = '#ff4fa3'; g.shadowBlur = 30;
-    g.fillText('META CLUB', w / 2, h * 0.13);
+    g.fillText('FOXY', w / 2, h * 0.15);
     g.shadowBlur = 0; g.fillStyle = '#ffe9a6'; g.font = '700 34px "Noto Sans KR", sans-serif';
     g.fillText('📸 PHOTO ZONE · 오늘 밤 최고의 한 컷', w / 2, h * 0.91);
   });
@@ -338,16 +350,94 @@ function makeTextures() {
 
   /* 간판들 */
   T.signMain = neonSignTex([
-    { t: '🪩 모두의메타클럽', size: 104, color: '#ff5fc8', y: 0.42 },
-    { t: 'EVERYONE’S META CLUB · OPEN 24/7', size: 40, color: '#49e6ff', y: 0.8, weight: 700 }
+    { t: '🦊 FOXY', size: 132, color: '#ff5fc8', y: 0.42 },
+    { t: '3D ONLINE CLUB · OPEN 24/7', size: 40, color: '#49e6ff', y: 0.8, weight: 700 }
   ], { w: 1280, h: 280, bg: '#0c0726', frame: '#49e6ff' });
   T.signOpen = neonSignTex([{ t: '🪩 OPEN 24/7', size: 66, color: '#ffd23f', y: 0.4 }, { t: 'LIVE DJ EVERY NIGHT', size: 34, color: '#49e6ff', y: 0.78, weight: 700 }], { w: 640, h: 200, bg: '#0c0726', frame: '#ff4fa3' });
   T.signLineup = neonSignTex([{ t: 'LIVE DJ · COCKTAIL · VIP', size: 52, color: '#ff5fc8', y: 0.4 }, { t: 'NEON NIGHTS', size: 38, color: '#ffd23f', y: 0.78, weight: 700 }], { w: 640, h: 200, bg: '#0c0726', frame: '#49e6ff' });
   T.signBar = neonSignTex([{ t: '🍸 칵테일 바', size: 92, color: '#49e6ff', y: 0.4 }, { t: 'COCKTAIL BAR', size: 44, color: '#ff5fc8', y: 0.79, weight: 700 }], { w: 768, h: 256, bg: '#0a0b26', frame: '#49e6ff' });
   T.signVip = neonSignTex([{ t: '👑 VIP', size: 116, color: '#ffd23f', y: 0.38 }, { t: 'LOUNGE', size: 52, color: '#ffb84a', y: 0.78, weight: 700 }], { w: 512, h: 256, bg: '#160a22', frame: '#ffd23f' });
-  T.signPhoto = neonSignTex([{ t: '📸 PHOTO ZONE', size: 72, color: '#ff5fc8', y: 0.4 }, { t: 'META CLUB', size: 38, color: '#49e6ff', y: 0.78, weight: 700 }], { w: 640, h: 200, bg: '#160a2c', frame: '#ff5fc8' });
+  T.signPhoto = neonSignTex([{ t: '📸 PHOTO ZONE', size: 72, color: '#ff5fc8', y: 0.4 }, { t: 'FOXY', size: 52, color: '#49e6ff', y: 0.78, weight: 800 }], { w: 640, h: 200, bg: '#160a2c', frame: '#ff5fc8' });
   T.signCheer = neonSignTex([{ t: '💬 응원 전광판', size: 80, color: '#49e6ff', y: 0.4 }, { t: 'CHEER BOARD', size: 40, color: '#ffd23f', y: 0.8, weight: 700 }], { w: 768, h: 200, bg: '#0a0b26', frame: '#49e6ff' });
   T.signDance = neonSignTex([{ t: '💃 DANCE FLOOR', size: 66, color: '#ff5fc8', y: 0.42 }, { t: 'FEEL THE BEAT', size: 34, color: '#49e6ff', y: 0.8, weight: 700 }], { w: 640, h: 200, bg: '#120826', frame: '#ff5fc8' });
+
+  /* v1.0.1 — 당구 · 다트 존 텍스처 */
+  T.signBilliards = neonSignTex([
+    { t: '🎱 BILLIARDS', size: 86, color: '#4dff9a', y: 0.42 },
+    { t: 'POOL · DARTS · LOUNGE', size: 34, color: '#49e6ff', y: 0.8, weight: 700 }
+  ], { w: 768, h: 224, bg: '#06161c', frame: '#4dff9a' });
+  T.signDarts = neonSignTex([
+    { t: '🎯 DARTS', size: 80, color: '#ff5fc8', y: 0.5 }
+  ], { w: 512, h: 160, bg: '#160a2c', frame: '#49e6ff' });
+
+  /* 당구존 러그 (에메랄드 펠트 + 골드 프레임) */
+  T.billiardRug = canvasTex(256, 768, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, '#0a453a'); gr.addColorStop(0.5, '#072c28'); gr.addColorStop(1, '#0a453a');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(255,205,90,0.62)'; g.lineWidth = 8; g.strokeRect(10, 10, w - 20, h - 20);
+    g.strokeStyle = 'rgba(77,255,154,0.4)'; g.lineWidth = 3; g.strokeRect(24, 24, w - 48, h - 48);
+    g.strokeStyle = 'rgba(255,205,90,0.28)'; g.lineWidth = 2;
+    for (let y = 110; y < h - 40; y += 128) {
+      g.beginPath(); g.moveTo(w / 2, y - 26); g.lineTo(w / 2 + 30, y); g.lineTo(w / 2, y + 26); g.lineTo(w / 2 - 30, y); g.closePath(); g.stroke();
+    }
+    g.fillStyle = 'rgba(77,255,154,0.08)';
+    for (let i = 0; i < 26; i++) g.fillRect(40, 40 + i * 27, w - 80, 2);
+  });
+
+  /* 전자 다트 과녁판 (동심원·2섹터 컬러·숫자 링) */
+  T.dartboard = canvasTex(512, 512, (g, w, h) => {
+    const cx = w / 2, cy = h / 2, R = w * 0.40;
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = '#07070f'; g.beginPath(); g.arc(cx, cy, R * 1.25, 0, Math.PI * 2); g.fill();
+    const wedge = (r0, r1, a0, a1, col) => {
+      g.beginPath(); g.arc(cx, cy, r1, a0, a1); g.arc(cx, cy, r0, a1, a0, true); g.closePath(); g.fillStyle = col; g.fill();
+    };
+    const order = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+    const N = 20, step = Math.PI * 2 / N;
+    for (let k = 0; k < N; k++) {
+      const a0 = -Math.PI / 2 + (k - 0.5) * step, a1 = a0 + step;
+      const dark = k % 2 === 0;
+      const base = dark ? '#14141f' : '#efe6cf';
+      wedge(R * 0.095, R * 0.56, a0, a1, base);
+      wedge(R * 0.56, R * 0.62, a0, a1, dark ? '#e0243c' : '#2fd06a');
+      wedge(R * 0.62, R * 0.93, a0, a1, base);
+      wedge(R * 0.93, R * 1.0, a0, a1, dark ? '#e0243c' : '#2fd06a');
+      g.strokeStyle = 'rgba(210,220,240,0.55)'; g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(cx + Math.cos(a0) * R * 0.095, cy + Math.sin(a0) * R * 0.095);
+      g.lineTo(cx + Math.cos(a0) * R, cy + Math.sin(a0) * R);
+      g.stroke();
+      const am = -Math.PI / 2 + k * step;
+      g.fillStyle = '#f4f2ff'; g.font = '700 30px "Noto Sans KR", sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(String(order[k]), cx + Math.cos(am) * R * 1.13, cy + Math.sin(am) * R * 1.13);
+    }
+    g.strokeStyle = 'rgba(210,220,240,0.6)'; g.lineWidth = 2;
+    for (const rr of [0.095, 0.56, 0.62, 0.93, 1.0]) { g.beginPath(); g.arc(cx, cy, R * rr, 0, Math.PI * 2); g.stroke(); }
+    g.beginPath(); g.arc(cx, cy, R * 0.095, 0, Math.PI * 2); g.fillStyle = '#2fd06a'; g.fill();
+    g.beginPath(); g.arc(cx, cy, R * 0.045, 0, Math.PI * 2); g.fillStyle = '#e0243c'; g.fill();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, R * 0.045, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(cx, cy, R * 0.095, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = '#49e6ff'; g.lineWidth = 5; g.beginPath(); g.arc(cx, cy, R * 1.25 - 4, 0, Math.PI * 2); g.stroke();
+  });
+
+  /* 바닥 던지기 라인 (THROW LINE) */
+  T.throwLine = canvasTex(1024, 160, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    const lg = g.createLinearGradient(0, 0, 0, h);
+    lg.addColorStop(0, 'rgba(73,230,255,0)'); lg.addColorStop(0.55, 'rgba(73,230,255,0.22)'); lg.addColorStop(1, 'rgba(73,230,255,0)');
+    g.fillStyle = lg; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#49e6ff'; g.lineWidth = 7; g.shadowColor = '#49e6ff'; g.shadowBlur = 18;
+    g.beginPath(); g.moveTo(12, h - 16); g.lineTo(w - 12, h - 16); g.stroke();
+    g.shadowBlur = 0; g.strokeStyle = 'rgba(255,95,200,0.9)'; g.lineWidth = 3; g.setLineDash([26, 16]);
+    g.beginPath(); g.moveTo(12, h - 32); g.lineTo(w - 12, h - 32); g.stroke(); g.setLineDash([]);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '900 64px "Noto Sans KR", "Malgun Gothic", sans-serif';
+    g.fillStyle = '#ffe9a6'; g.shadowColor = '#ff5fc8'; g.shadowBlur = 18;
+    g.fillText('🎯 THROW LINE', w * 0.5, 58);
+    g.shadowBlur = 0;
+  });
 
   return T;
 }
@@ -387,6 +477,14 @@ export function buildWorld(scene) {
     leaf2: stdMat(0x2b8a5a, { roughness: 0.85, emissive: 0x082a1a, emissiveIntensity: 0.6 }),
     glassDark: stdMat(0x14122a, { roughness: 0.2, metalness: 0.4 }),
     candle: stdMat(0xfff2cc, { roughness: 0.6, emissive: 0xffd070, emissiveIntensity: 0.8 }),
+    /* v1.0.1 — 당구 · 라운지 소파 · 다트 머신 */
+    felt: stdMat(0x0f8558, { roughness: 0.9, metalness: 0.02, emissive: 0x043222, emissiveIntensity: 0.75 }),
+    cushion: stdMat(0x0a5a3a, { roughness: 0.9, emissive: 0x021e12, emissiveIntensity: 0.5 }),
+    tableWood: stdMat(0x1b1226, { roughness: 0.46, metalness: 0.35, emissive: 0x07040e, emissiveIntensity: 0.5 }),
+    wallSofa: stdMat(0x3b1a68, { roughness: 0.88, metalness: 0.02, emissive: 0x180a30, emissiveIntensity: 0.55 }),
+    pillowPink: stdMat(0xd62a86, { roughness: 0.8, emissive: 0x4a0a2a, emissiveIntensity: 0.55 }),
+    pillowGold: stdMat(0xd9a520, { roughness: 0.7, metalness: 0.2, emissive: 0x4a3206, emissiveIntensity: 0.55 }),
+    pillowCyan: stdMat(0x1e8fa8, { roughness: 0.8, emissive: 0x06303a, emissiveIntensity: 0.55 }),
     /* 네온 (기본 매터리얼 = 자체 발광) */
     nPink: neonMat(0xff3f9f), nPinkSoft: neonMat(0xff7ac8),
     nCyan: neonMat(0x35e0ff), nCyanSoft: neonMat(0x8defff),
@@ -416,6 +514,8 @@ export function buildWorld(scene) {
   const barG = new THREE.Group(); scene.add(barG);
   const vipG = new THREE.Group(); scene.add(vipG);
   const photoG = new THREE.Group(); scene.add(photoG);
+  const billiardG = new THREE.Group(); scene.add(billiardG); /* v1.0.1 당구 · 라운지 소파 · 다트 (정적) */
+  const dartG = new THREE.Group(); scene.add(dartG);
   const dynamic = new THREE.Group(); scene.add(dynamic); /* 병합 제외 동적 오브젝트 */
 
   /* ============================================================
@@ -1052,6 +1152,256 @@ export function buildWorld(scene) {
   }
 
   /* ============================================================
+     G2. 웨스트 라운지 존 (v1.0.1)
+         서쪽 벽 앞 빈 홀(VIP 라운지 남쪽 ~ 입구 쪽):
+         🎱 당구다이 3대 · 🪑 벽면 라운지 소파 3세트 · 🎯 네온 전자 다트 머신 2대
+     ============================================================ */
+  const BALL_R = 0.052;
+  const FELT_Y = 0.865;
+  const BALL_Y = FELT_Y + BALL_R;
+  const BOUND_X = 0.68 - BALL_R;
+  const BOUND_Z = 1.26 - BALL_R;
+  const POCKETS = [[-0.66, -1.22], [0.66, -1.22], [-0.66, 1.22], [0.66, 1.22], [-0.68, 0], [0.68, 0]];
+  const BALL_COLORS = [0xffd23f, 0x2f6bff, 0xe0243c, 0x8a3dff, 0x111118, 0xff7a3a, 0x2fbf6a, 0x7a1f2e,
+                       0xffd23f, 0x2f6bff, 0xe0243c, 0x8a3dff, 0xff7a3a, 0x2fbf6a, 0x7a1f2e];
+  const billiardTables = [];
+  const billiardLights = [];
+  const wallSeatSpots = [];
+  const dartScores = [{ total: 0, last: 0, label: '', hits: 0 }, { total: 0, last: 0, label: '', hits: 0 }];
+  const dartCtxs = [], dartTexs = [];
+  const DART_Z = [11.4, 13.0];
+  const DART_BOARD = { x: -18.44, y: 1.80, z: DART_Z, r: 0.44 };
+
+  {
+    /* ── 당구존 러그 ── */
+    Box(4.6, 0.02, 16.4, stdMat(0xffffff, { map: T.billiardRug, roughness: 0.9 }), -11.6, 0.012, 4.6, { parent: billiardG });
+
+    /* 테이블 옆에 기대어 세운 장식용 큐대 */
+    const makeTableCue = (parent) => {
+      const g = new THREE.Group();
+      Cyl(0.026, 0.03, 0.38, 8, stdMat(0x141220, { roughness: 0.6 }), 0, 0.19, 0, { parent: g });
+      Cyl(0.03, 0.026, 0.04, 8, M.gold, 0, 0.40, 0, { parent: g });
+      Cyl(0.014, 0.026, 0.96, 8, stdMat(0xc99a5a, { roughness: 0.5, metalness: 0.15, emissive: 0x2a1a08, emissiveIntensity: 0.45 }), 0, 0.90, 0, { parent: g });
+      Cyl(0.015, 0.014, 0.05, 8, neonMat(0x4ce8ff), 0, 1.405, 0, { parent: g });
+      parent.add(g);
+      return g;
+    };
+
+    /* ── 🎱 당구다이 3대 ── */
+    const makeBilliardTable = (idx, cz) => {
+      const cx = LAYOUT.billiards[idx].x;
+      const g = new THREE.Group(); g.position.set(cx, 0, cz); billiardG.add(g);
+
+      /* 다리 4개 + 골드 풋 */
+      for (const sx of [-0.68, 0.68]) for (const sz of [-1.16, 1.16]) {
+        Box(0.22, 0.62, 0.22, M.tableWood, sx, 0.31, sz, { parent: g });
+        Box(0.24, 0.05, 0.24, M.gold, sx, 0.045, sz, { parent: g });
+      }
+      /* 묵직한 다크 프레임(에이프런) + 골드 트림 — 펠트 상판(0.865) 아래로 */
+      Box(1.74, 0.24, 2.96, M.tableWood, 0, 0.695, 0, { parent: g });
+      Box(1.78, 0.05, 3.0, M.metalDark, 0, 0.59, 0, { parent: g });
+      Box(1.80, 0.035, 3.02, M.gold, 0, 0.555, 0, { parent: g });
+      /* 에메랄드 펠트 상판 (상판 높이 0.865) */
+      Box(1.38, 0.05, 2.54, M.felt, 0, FELT_Y - 0.025, 0, { parent: g });
+      /* 레일(다크 우드) + 쿠션 립 */
+      for (const sx of [-0.77, 0.77]) {
+        Box(0.16, 0.15, 2.9, M.tableWood, sx, 0.89, 0, { parent: g });
+        Box(0.06, 0.07, 2.5, M.cushion, sx * 0.925, 0.90, 0, { parent: g });
+        Box(0.03, 0.02, 2.86, M.goldDark, sx * 1.115, 0.90, 0, { parent: g });
+      }
+      for (const sz of [-1.36, 1.36]) {
+        Box(1.7, 0.15, 0.18, M.tableWood, 0, 0.89, sz, { parent: g });
+        Box(1.44, 0.07, 0.06, M.cushion, 0, 0.90, sz * 0.925, { parent: g });
+        Box(1.66, 0.02, 0.03, M.goldDark, 0, 0.90, sz * 1.115, { parent: g });
+      }
+      /* 코너 포켓 4 + 사이드 포켓 2 (골드 링) */
+      for (const [px, pz] of POCKETS) {
+        Cyl(0.12, 0.12, 0.1, 14, stdMat(0x05050a, { roughness: 0.8 }), px, 0.88, pz, { parent: g });
+        mesh(new THREE.TorusGeometry(0.115, 0.026, 8, 20), M.gold, px, 0.962, pz, { parent: g, rx: Math.PI / 2 });
+      }
+      /* 레일 다이아몬드 사이트 (금색 포인트) */
+      for (const sz of [-0.9, -0.3, 0.3, 0.9]) for (const sx of [-0.77, 0.77]) Box(0.05, 0.012, 0.05, M.nGold, sx, 0.965, sz, { parent: g });
+      for (const sx of [-0.38, 0.38]) for (const sz of [-1.36, 1.36]) Box(0.05, 0.012, 0.05, M.nGold, sx, 0.965, sz, { parent: g });
+      /* 큐대 2자루 — 동쪽 사이드에 기대어 둠 */
+      for (const dz of [-0.45, 0.2]) {
+        const c = makeTableCue(g);
+        c.position.set(1.11, 0.02, dz);
+        c.rotation.z = 0.16;
+      }
+      /* 당구 전용 펜던트 조명 — 테이블당 1개(3구) */
+      for (const lz of [-0.72, 0.72]) Cyl(0.016, 0.016, 8.2, 6, M.metalDark, 0, 7.95, lz, { parent: g });
+      Box(0.42, 0.22, 2.15, M.metalDark, 0, 3.74, 0, { parent: g });
+      Box(0.45, 0.035, 2.2, M.gold, 0, 3.86, 0, { parent: g });
+      Box(0.18, 0.05, 1.95, neonMat(0xfff0c8), 0, 3.62, 0, { parent: g });
+      for (const lz of [-0.66, 0, 0.66]) {
+        mesh(new THREE.SphereGeometry(0.09, 12, 10), neonMat(0xfff6da), 0, 3.64, lz, { parent: g });
+        const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.glow, color: 0xffe2a8, transparent: true, opacity: 0.38, depthWrite: false, blending: THREE.AdditiveBlending }));
+        gl.position.set(cx, 3.55, cz + lz); gl.scale.set(1.7, 1.7, 1); scene.add(gl);
+      }
+      const pl = new THREE.PointLight(0xffe2b0, 46, 9.5, 2);
+      pl.position.set(cx, 3.35, cz); scene.add(pl);
+      billiardLights.push(pl);
+
+      /* 당구공 16개 (큐볼 + 15구 랙) — dynamic 그룹 */
+      const balls = [];
+      const ballGeo = new THREE.SphereGeometry(BALL_R, 16, 12);
+      const makeBall = (color, u, v, isCue) => {
+        const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.24, metalness: 0.12, emissive: color, emissiveIntensity: isCue ? 0.34 : 0.26 });
+        const m = new THREE.Mesh(ballGeo, mat);
+        m.position.set(cx + v, BALL_Y, cz + u);
+        dynamic.add(m);
+        return { m, mat, u, v, homeU: u, homeV: v, vu: 0, vv: 0, pocketed: false, scale: 1, isCue };
+      };
+      balls.push(makeBall(0xf7f4e6, 0.86, 0, true)); /* 큐볼 */
+      let bi = 0;
+      for (let row = 0; row < 5; row++) {
+        for (let k = 0; k <= row; k++) {
+          const u = -0.72 - row * 0.0975;
+          const v = (k - row / 2) * 0.108;
+          balls.push(makeBall(BALL_COLORS[bi], u, v, false));
+          bi++;
+        }
+      }
+      /* 겨냥 가이드 라인 (aim 단계에서만 표시) */
+      const aimMat = neonMat(0x8defff, { transparent: true, opacity: 0.8, depthWrite: false });
+      const aimLine = Box(0.03, 0.012, 1.56, aimMat, cx, FELT_Y + 0.014, cz + 0.07, { parent: dynamic });
+      aimLine.visible = false;
+
+      billiardTables.push({ idx, cx, cz, balls, aimLine, aimMat, state: 'idle', t: 0, moving: 0 });
+      colliders.rects.push({ x0: cx - 0.89, x1: cx + 0.89, z0: cz - 1.49, z1: cz + 1.49 });
+    };
+    LAYOUT.billiards.forEach((b) => makeBilliardTable(b.idx, b.z));
+
+    /* 벽면 네온 사인 🎱 BILLIARDS */
+    Box(0.1, 1.72, 5.2, M.metalDark, -18.9, 6.5, 5.5, { parent: billiardG });
+    Plane(4.9, 1.44, neonMat(0xffffff, { map: T.signBilliards }), -18.82, 6.5, 5.5, { parent: billiardG, ry: Math.PI / 2 });
+
+    /* ── 🪑 벽면 라운지 소파 3세트 (서쪽 벽, +X 바라봄) ── */
+    const wallSofaZ = [6.9, 3.4, -1.2];
+    const sofaTrims = [M.nCyan, M.nPink, M.nGold];
+    const pillows = [M.pillowPink, M.pillowGold, M.pillowCyan];
+    const makeWallSofa = (zc, trimMat) => {
+      const g = new THREE.Group(); g.position.set(-18.08, 0, zc); g.rotation.y = Math.PI / 2; billiardG.add(g);
+      /* 베이스 + 네온 하부 조명 */
+      Box(2.5, 0.34, 0.86, M.wallSofa, 0, 0.19, 0, { parent: g });
+      Box(2.36, 0.035, 0.05, trimMat, 0, 0.075, 0.415, { parent: g });
+      Box(2.36, 0.03, 0.04, trimMat, 0, 0.075, -0.415, { parent: g });
+      /* 푹신한 좌석 쿠션 3개 */
+      for (const px of [-0.78, 0, 0.78]) Box(0.74, 0.17, 0.72, M.sofaSeat, px, 0.45, 0.05, { parent: g });
+      /* 등받이 + 상단 네온 트림 */
+      Box(2.5, 0.88, 0.22, M.wallSofa, 0, 0.80, -0.34, { parent: g });
+      Box(2.42, 0.05, 0.06, trimMat, 0, 1.25, -0.36, { parent: g });
+      /* 팔걸이 2개 */
+      for (const ax of [-1.16, 1.16]) {
+        Box(0.2, 0.62, 0.86, M.wallSofa, ax, 0.5, 0, { parent: g });
+        Box(0.06, 0.05, 0.8, trimMat, ax, 0.82, 0.02, { parent: g });
+      }
+      /* 등받이 쿠션 3개 + 모서리 쿠션 2개 */
+      for (let i = 0; i < 3; i++) Box(0.6, 0.42, 0.14, pillows[i], (i - 1) * 0.78, 0.74, -0.18, { parent: g, rz: (i - 1) * 0.06 });
+      Box(0.26, 0.26, 0.12, pillows[1], -0.95, 0.56, 0.16, { parent: g, rz: 0.25 });
+      Box(0.26, 0.26, 0.12, pillows[0], 0.95, 0.56, 0.16, { parent: g, rz: -0.25 });
+      /* 골드 풋 */
+      for (const lx of [-1.12, 1.12]) for (const lz of [-0.33, 0.33]) Box(0.08, 0.05, 0.08, M.gold, lx, 0.025, lz, { parent: g });
+    };
+    wallSofaZ.forEach((zc, i) => {
+      makeWallSofa(zc, sofaTrims[i]);
+      colliders.rects.push({ x0: -18.55, x1: -17.6, z0: zc - 1.3, z1: zc + 1.3 });
+      for (const dz of [-0.78, 0, 0.78]) wallSeatSpots.push({ standX: -16.55, standZ: zc + dz, seatX: -18.07, seatZ: zc + dz, ry: Math.PI / 2 });
+    });
+
+    /* ── 작은 라운드 칵테일 테이블 3개 ── */
+    for (const [tx, tz] of [[-16.95, 5.15], [-16.95, 1.1], [-16.95, -3.0]]) {
+      Cyl(0.2, 0.24, 0.05, 16, M.goldDark, tx, 0.03, tz, { parent: billiardG });
+      Cyl(0.05, 0.07, 0.62, 10, M.gold, tx, 0.36, tz, { parent: billiardG });
+      Cyl(0.42, 0.42, 0.06, 28, stdMat(0x2a1240, { roughness: 0.25, metalness: 0.45 }), tx, 0.7, tz, { parent: billiardG });
+      mesh(new THREE.TorusGeometry(0.42, 0.028, 8, 32), M.gold, tx, 0.735, tz, { parent: billiardG, rx: Math.PI / 2 });
+      mesh(new THREE.TorusGeometry(0.33, 0.02, 8, 28), M.nCyan, tx, 0.665, tz, { parent: billiardG, rx: Math.PI / 2 });
+      Cyl(0.07, 0.045, 0.14, 10, neonMat(0xffd6f0), tx + 0.14, 0.80, tz + 0.12, { parent: billiardG });
+      Cyl(0.012, 0.012, 0.1, 6, M.nWhite, tx + 0.14, 0.92, tz + 0.12, { parent: billiardG });
+      Cyl(0.07, 0.045, 0.14, 10, neonMat(0xbff4ff), tx - 0.12, 0.80, tz - 0.14, { parent: billiardG });
+      Cyl(0.06, 0.07, 0.1, 10, M.candle, tx - 0.05, 0.78, tz + 0.16, { parent: billiardG });
+      colliders.circles.push({ x: tx, z: tz, r: 0.44 });
+    }
+
+    /* ── 🎯 네온 전자 다트 머신 2대 (서쪽 벽, 입구 쪽) ── */
+    const drawDartScore = (i) => {
+      const g = dartCtxs[i], w = 320, h = 128, sc = dartScores[i];
+      if (!g) return;
+      g.fillStyle = '#070a18'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#49e6ff'; g.lineWidth = 5; g.strokeRect(3, 3, w - 6, h - 6);
+      g.textAlign = 'left'; g.textBaseline = 'middle';
+      g.fillStyle = '#49e6ff'; g.font = '800 21px "Noto Sans KR", sans-serif';
+      g.fillText('🎯 NEON DARTS', 14, 27);
+      if (sc.hits > 0) {
+        g.fillStyle = '#ffd23f'; g.font = '900 52px "Noto Sans KR", sans-serif';
+        g.fillText(String(sc.total), 16, 88);
+        g.fillStyle = '#ff8fd0'; g.font = '800 22px "Noto Sans KR", sans-serif'; g.textAlign = 'right';
+        g.fillText('LAST +' + sc.last, w - 14, 78);
+        g.fillStyle = '#b9a8ff'; g.font = '700 17px "Noto Sans KR", sans-serif';
+        g.fillText(sc.label || '', w - 14, 104);
+      } else {
+        g.fillStyle = '#ff8fd0'; g.font = '800 25px "Noto Sans KR", sans-serif'; g.textAlign = 'center';
+        g.fillText('READY · 3 DARTS', w / 2, 84);
+      }
+      dartTexs[i].needsUpdate = true;
+    };
+
+    DART_Z.forEach((zc, i) => {
+      const g = new THREE.Group(); g.position.set(-18.62, 0, zc); g.rotation.y = Math.PI / 2; dartG.add(g);
+      /* 스탠드 받침대(페디스탈) + 네온 언더글로우 */
+      Box(0.86, 0.66, 0.42, M.metalDark, 0, 0.33, 0.24, { parent: g });
+      Box(0.9, 0.05, 0.46, M.goldDark, 0, 0.68, 0.24, { parent: g });
+      Box(0.76, 0.05, 0.03, i === 0 ? M.nPink : M.nCyan, 0, 0.1, 0.455, { parent: g });
+      /* 상단 캐비닛 + 네온 프레임 */
+      Box(1.0, 1.95, 0.14, M.metalDark, 0, 1.58, 0.09, { parent: g });
+      Box(1.04, 0.05, 0.05, i === 0 ? M.nPink : M.nCyan, 0, 2.565, 0.17, { parent: g });
+      Box(1.04, 0.05, 0.05, i === 0 ? M.nCyan : M.nPink, 0, 0.60, 0.17, { parent: g });
+      for (const fx of [-0.505, 0.505]) Box(0.05, 2.0, 0.05, i === 0 ? M.nPurple : M.nPink, fx, 1.58, 0.17, { parent: g });
+      /* 사이드 네온 스트립 + 골드 장식 */
+      for (const fx of [-0.54, 0.54]) Box(0.045, 1.1, 0.045, i === 0 ? M.nCyan : M.nPurple, fx, 1.15, 0.1, { parent: g });
+      Box(1.02, 0.03, 0.03, M.gold, 0, 2.50, 0.16, { parent: g });
+      Box(1.02, 0.03, 0.03, M.gold, 0, 0.74, 0.16, { parent: g });
+      /* LED 스코어보드 하우징 + 마운트 */
+      Box(0.16, 0.16, 0.08, M.metalDark, 0, 2.62, 0.1, { parent: g });
+      Box(0.9, 0.38, 0.08, M.metalDark, 0, 2.87, 0.12, { parent: g });
+      Box(0.92, 0.035, 0.09, M.nGold, 0, 3.06, 0.12, { parent: g });
+
+      /* 클래식 과녁판 (캔버스 텍스처) — 동적 그룹 */
+      const boardMat = new THREE.MeshBasicMaterial({ map: T.dartboard, transparent: true, toneMapped: false });
+      mesh(new THREE.CircleGeometry(DART_BOARD.r, 48), boardMat, DART_BOARD.x, DART_BOARD.y, zc, { parent: dynamic, ry: Math.PI / 2 });
+      /* 과녁 네온 링 */
+      mesh(new THREE.TorusGeometry(0.47, 0.026, 10, 44), i === 0 ? M.nPink : M.nCyan, -18.44, DART_BOARD.y, zc, { parent: dartG, ry: Math.PI / 2 });
+      const bGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.glow, color: i === 0 ? 0xff7ad0 : 0x7fe6ff, transparent: true, opacity: 0.26, depthWrite: false, blending: THREE.AdditiveBlending }));
+      bGlow.position.set(DART_BOARD.x + 0.06, DART_BOARD.y, zc); bGlow.scale.set(2.4, 2.4, 1); scene.add(bGlow);
+
+      /* 스코어보드 LED 캔버스 */
+      const cv = document.createElement('canvas'); cv.width = 320; cv.height = 128;
+      dartCtxs.push(cv.getContext('2d')); dartTexs.push(new THREE.CanvasTexture(cv));
+      dartTexs[i].colorSpace = THREE.SRGBColorSpace;
+      mesh(new THREE.PlaneGeometry(0.8, 0.32), new THREE.MeshBasicMaterial({ map: dartTexs[i], toneMapped: false, fog: false }), -18.455, 2.87, zc, { parent: dynamic, ry: Math.PI / 2 });
+      drawDartScore(i);
+
+      /* 다트 꽂이 장식 (작은 3발) */
+      for (let k = 0; k < 3; k++) {
+        Box(0.03, 0.05, 0.14, M.gold, -0.3 + k * 0.09, 0.84, 0.175, { parent: g });
+        Box(0.01, 0.03, 0.03, neonMat(k === 0 ? 0xff5fc8 : k === 1 ? 0x49e6ff : 0xffd23f), -0.3 + k * 0.09, 0.84, 0.245, { parent: g });
+      }
+      /* 충돌 박스 (obstacles) */
+      colliders.rects.push({ x0: -19.0, x1: -18.08, z0: zc - 0.56, z1: zc + 0.56 });
+    });
+
+    /* 다트존 벽면 네온 사인 🎯 DARTS */
+    Box(0.08, 1.0, 2.9, M.metalDark, -18.9, 3.5, 12.2, { parent: dartG });
+    Plane(2.7, 0.84, neonMat(0xffffff, { map: T.signDarts }), -18.83, 3.5, 12.2, { parent: dartG, ry: Math.PI / 2 });
+
+    /* 바닥 던지기 라인 (THROW LINE) 마크 */
+    const throwMat = new THREE.MeshBasicMaterial({ map: T.throwLine, transparent: true, toneMapped: false, depthWrite: false });
+    const throwPlane = Plane(3.6, 0.5, throwMat, -16.2, 0.034, 12.2, { parent: dynamic });
+    throwPlane.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
+    Box(0.05, 0.02, 3.6, M.nCyan, -15.95, 0.03, 12.2, { parent: billiardG });
+  }
+
+  /* ============================================================
      H. 입자 연출 (샴페인 네온 샤워 / VIP 골드 컨페티)
      ============================================================ */
   const makeParticles = (count, size, tex) => {
@@ -1129,7 +1479,7 @@ export function buildWorld(scene) {
     g.textBaseline = 'middle'; g.textAlign = 'left';
     g.fillStyle = '#49e6ff'; g.font = '900 46px "Noto Sans KR", "Malgun Gothic", sans-serif';
     g.shadowColor = '#49e6ff'; g.shadowBlur = 18;
-    g.fillText('🪩 META CLUB', 42, 56);
+    g.fillText('🦊 FOXY', 42, 56);
     g.shadowBlur = 0;
     /* LIVE 표시 */
     if (Math.sin(t * 5) > -0.2) {
@@ -1202,7 +1552,7 @@ export function buildWorld(scene) {
       }
       g.shadowBlur = 0; g.textAlign = 'center';
       g.fillStyle = '#ff8fd0'; g.font = '700 26px "Noto Sans KR", sans-serif';
-      g.fillText('🪩 META CLUB · LIVE REQUEST', w / 2, 362);
+      g.fillText('🦊 FOXY · LIVE REQUEST', w / 2, 362);
     } else if (b.mode === 'champagne') {
       const grd = g.createLinearGradient(0, 0, w, h);
       grd.addColorStop(0, '#5a0a4a'); grd.addColorStop(0.5, '#a01262'); grd.addColorStop(1, '#3a0a7a');
@@ -1263,7 +1613,7 @@ export function buildWorld(scene) {
       g.fillStyle = '#ffffff';
       g.fillText(ko() ? '이 전광판에 이름이 빛납니다!' : 'and your name shines right here!', 30, 168);
       g.fillStyle = '#b9a8ff'; g.font = '600 26px "Noto Sans KR", sans-serif';
-      g.fillText('🪩 Everyone’s Meta Club', 30, 240);
+      g.fillText('🦊 FOXY · 3D ONLINE CLUB', 30, 240);
     } else {
       rows.forEach((e, i) => {
         const y = 96 + i * 46;
@@ -1351,6 +1701,8 @@ export function buildWorld(scene) {
     void mergeStatic(barG, skips);
     void mergeStatic(vipG, skips);
     void mergeStatic(photoG, skips);
+    void mergeStatic(billiardG, skips);
+    void mergeStatic(dartG, skips);
   }
 
   /* ============================================================
@@ -1397,6 +1749,103 @@ export function buildWorld(scene) {
   function setCheerEntries(list) {
     cheerEntries = (list || []).slice(0, 10).map((e) => ({ type: e.type, name: e.name, msg: e.msg || '', amount: e.amount || 0 }));
     cheerDirty = true;
+  }
+
+  /* ============================================================
+     K2. v1.0.1 — 당구 브레이크샷 애니메이션 & 다트 스코어보드
+     ============================================================ */
+  function resetBalls(tb) {
+    for (const b of tb.balls) {
+      b.u = b.homeU; b.v = b.homeV; b.vu = 0; b.vv = 0; b.pocketed = false; b.scale = 1;
+      b.m.visible = true; b.m.scale.setScalar(1);
+      b.m.position.set(tb.cx + b.v, BALL_Y, tb.cz + b.u);
+    }
+  }
+  function billiardsBreak(idx) {
+    const tb = billiardTables[idx]; if (!tb) return false;
+    resetBalls(tb);
+    tb.state = 'aim'; tb.t = 0; tb.moving = 1;
+    tb.aimLine.visible = true;
+    return true;
+  }
+  function cancelBilliardsAim() {
+    for (const tb of billiardTables) {
+      if (tb.state === 'aim') { tb.state = 'idle'; tb.t = 0; tb.aimLine.visible = false; }
+    }
+  }
+  function stepBilliards(tb, dt) {
+    const balls = tb.balls;
+    const FRICTION = 2.3, REST = 0.80, HIT = 0.96;
+    for (const b of balls) {
+      if (b.pocketed) continue;
+      const sp = Math.hypot(b.vu, b.vv);
+      if (sp > 0) {
+        const ns = Math.max(0, sp - FRICTION * dt);
+        if (ns <= 0.03) { b.vu = 0; b.vv = 0; }
+        else { const k = ns / sp; b.vu *= k; b.vv *= k; }
+        b.u += b.vu * dt; b.v += b.vv * dt;
+      }
+      for (const [px, pz] of POCKETS) {
+        if (Math.hypot(b.v - px, b.u - pz) < 0.105) { b.pocketed = true; b.vu = 0; b.vv = 0; break; }
+      }
+      if (!b.pocketed) {
+        if (b.v < -BOUND_X) { b.v = -BOUND_X; b.vv = Math.abs(b.vv) * REST; }
+        else if (b.v > BOUND_X) { b.v = BOUND_X; b.vv = -Math.abs(b.vv) * REST; }
+        if (b.u < -BOUND_Z) { b.u = -BOUND_Z; b.vu = Math.abs(b.vu) * REST; }
+        else if (b.u > BOUND_Z) { b.u = BOUND_Z; b.vu = -Math.abs(b.vu) * REST; }
+      }
+    }
+    const D = BALL_R * 2;
+    for (let i = 0; i < balls.length; i++) {
+      const a = balls[i]; if (a.pocketed) continue;
+      for (let j = i + 1; j < balls.length; j++) {
+        const b = balls[j]; if (b.pocketed) continue;
+        const dx = b.v - a.v, dz = b.u - a.u;
+        const d = Math.hypot(dx, dz);
+        if (d > 0 && d < D) {
+          const nx = dx / d, nz = dz / d;
+          const overlap = (D - d) / 2;
+          a.v -= nx * overlap; a.u -= nz * overlap; b.v += nx * overlap; b.u += nz * overlap;
+          const rel = (b.vv - a.vv) * nx + (b.vu - a.vu) * nz;
+          if (rel < 0) {
+            const imp = -(1 + HIT) * rel / 2;
+            a.vv -= nx * imp; a.vu -= nz * imp;
+            b.vv += nx * imp; b.vu += nz * imp;
+          }
+        }
+      }
+    }
+    let moving = 0;
+    for (const b of balls) {
+      if (b.pocketed) {
+        b.scale = Math.max(0, b.scale - dt * 4.5);
+        b.m.scale.setScalar(b.scale);
+        if (b.scale <= 0.02) b.m.visible = false;
+      } else {
+        b.m.position.set(tb.cx + b.v, BALL_Y, tb.cz + b.u);
+        if (Math.abs(b.vu) + Math.abs(b.vv) > 0.1) moving++;
+      }
+    }
+    return moving;
+  }
+  function dartHit(i, score, total, label) {
+    const sc = dartScores[i]; if (!sc) return;
+    sc.total = total; sc.last = score; sc.label = label || ''; sc.hits++;
+    const g = dartCtxs[i], w = 320, h = 128;
+    if (g) {
+      g.fillStyle = '#070a18'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#49e6ff'; g.lineWidth = 5; g.strokeRect(3, 3, w - 6, h - 6);
+      g.textAlign = 'left'; g.textBaseline = 'middle';
+      g.fillStyle = '#49e6ff'; g.font = '800 21px "Noto Sans KR", sans-serif';
+      g.fillText('🎯 NEON DARTS', 14, 27);
+      g.fillStyle = '#ffd23f'; g.font = '900 52px "Noto Sans KR", sans-serif';
+      g.fillText(String(sc.total), 16, 88);
+      g.fillStyle = '#ff8fd0'; g.font = '800 22px "Noto Sans KR", sans-serif'; g.textAlign = 'right';
+      g.fillText('LAST +' + sc.last, w - 14, 78);
+      g.fillStyle = '#b9a8ff'; g.font = '700 17px "Noto Sans KR", sans-serif';
+      g.fillText(sc.label || '', w - 14, 104);
+      dartTexs[i].needsUpdate = true;
+    }
   }
 
   /* ============================================================
@@ -1498,6 +1947,30 @@ export function buildWorld(scene) {
     pVip.intensity = 50 + 30 * pulse + (t < vipGloryUntil ? 80 : 0);
     pBar.intensity = 45 + 25 * pulse;
     pPlaza.intensity = 70 + 20 * Math.sin(t * 1.9);
+    /* 당구 펜던트 조명 (은은한 호흡) */
+    for (let i = 0; i < billiardLights.length; i++) billiardLights[i].intensity = 42 + 6 * Math.sin(t * 1.3 + i * 1.1);
+
+    /* 🎱 당구대 애니메이션 (겨냥 → 브레이크샷 → 공 물리) */
+    for (const tb of billiardTables) {
+      if (tb.state === 'idle') continue;
+      tb.t += dt;
+      if (tb.state === 'aim') {
+        tb.aimMat.opacity = 0.45 + 0.4 * (0.5 + 0.5 * Math.sin(t * 10));
+        tb.aimLine.visible = true;
+        if (tb.t >= 1.0) {
+          tb.state = 'roll'; tb.aimLine.visible = false;
+          const cue = tb.balls[0];
+          const dx = 0.035, dz = -1, len = Math.hypot(dx, dz), sp = 5.8;
+          cue.vv = (dx / len) * sp; cue.vu = (dz / len) * sp;
+          tb.moving = 1;
+        }
+      } else if (tb.state === 'roll') {
+        const mv = stepBilliards(tb, dt);
+        if (tb.t > 1.4 && mv === 0) { tb.state = 'rest'; tb.t = 1.4; }
+      } else if (tb.state === 'rest') {
+        if (tb.t > 9.0) { tb.state = 'idle'; tb.t = 0; }
+      }
+    }
 
     /* 네온 깜빡임 (미세) */
     for (const f of flickers) {
@@ -1566,7 +2039,11 @@ export function buildWorld(scene) {
     showShoutout, champagneBurst, vipGlory,
     pushCheer, setCheerEntries,
     heightAt, regionOK, resolveMove,
-    seatSpots: sofaSpots,
+    seatSpots: sofaSpots.concat(wallSeatSpots),
+    billiardSpots: LAYOUT.billiards,
+    dartSpots: LAYOUT.dart,
+    dartBoard: DART_BOARD,
+    billiardsBreak, cancelBilliardsAim, dartHit,
     ledCanvas, ledTex, cheerTex,
     get banners() { return { active: activeBanner ? activeBanner.mode : null, queued: bannerQueue.length }; },
     debug() {
@@ -1575,7 +2052,14 @@ export function buildWorld(scene) {
         eq: eqBars.length, cheer: cheerEntries.length,
         activeBanner: activeBanner ? activeBanner.mode : null, queued: bannerQueue.length,
         laserBurst: laserBurstUntil > nowT, vipGlory: vipGloryUntil > nowT,
-        rain: neonRain.active, gold: goldRain.active
+        rain: neonRain.active, gold: goldRain.active,
+        /* v1.0.1 */
+        billiards: billiardTables.length, billiardLights: billiardLights.length,
+        billiardState: billiardTables.map((tb) => tb.state),
+        billiardMoving: billiardTables.reduce((n, tb) => n + tb.balls.filter((b) => Math.abs(b.vu) + Math.abs(b.vv) > 0.1).length, 0),
+        billiardPocketed: billiardTables.map((tb) => tb.balls.filter((b) => b.pocketed).length),
+        dartMachines: DART_Z.length, dartScores: dartScores.map((s) => ({ total: s.total, hits: s.hits })),
+        seatSpots: sofaSpots.length + wallSeatSpots.length
       };
     }
   };

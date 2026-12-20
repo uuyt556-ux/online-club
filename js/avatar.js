@@ -1,5 +1,5 @@
 /* ============================================================
-   모두의메타클럽 — 아바타 빌더 & 3D 포즈 애니메이션
+   FOXY — 아바타 빌더 & 3D 포즈 애니메이션
    SD 스타일 클러버: 걷기 · 스텝 댄스 · 점프 바이브 · 웨이브 ·
    건배 · VIP 소파 앉기 · 포토 포즈 · DJ · 바텐더
    룩: 헤어 5 · 헤어색 7 · 의상 7 · 재킷 4 · 액세서리 5
@@ -422,6 +422,49 @@ export function buildAvatar(lookIn = {}, opts = {}) {
       o.torsoZ = 0.13; o.torsoY = 0.22; o.headZ = -0.11; o.headX = -0.06;
       o.lL = 0.14; o.lLz = 0.22; o.lR = -0.04;
       o.rigY = pulse * 0.02;
+    } else if (state === 'billiards') {
+      /* 🎱 당구: 몸을 숙여 큐를 겨냥 → 두 번 스트로크 → 브레이크샷 */
+      const s = stateT;
+      let pull = 0;
+      if (s >= 0.30 && s < 0.92) { const p = (s - 0.30) / 0.62; pull = Math.abs(Math.sin(p * Math.PI * 2)) * (0.5 + 0.5 * p); }
+      else if (s >= 0.92 && s < 1.10) { const q = (s - 0.92) / 0.18; pull = -0.5 * Math.sin(q * Math.PI / 2); }
+      else if (s >= 1.10) { pull = -0.5 * Math.exp(-(s - 1.10) * 2.2); }
+      const rest = s > 2.4 ? Math.min(1, (s - 2.4) / 0.9) : 0;
+      o.torsoX = (0.40 + pull * 0.10) * (1 - rest * 0.7);
+      o.torsoY = -0.20 + pull * 0.08;
+      o.torsoZ = 0.04;
+      o.headX = -0.30 + pull * 0.04;
+      o.headY = 0.16;
+      /* 왼팔(브리지) — 앞으로 뻗어 큐대 받침 */
+      o.aLx = -1.18 - pull * 0.10; o.aLz = 0.26; o.eL = -0.20 - pull * 0.12;
+      /* 오른팔(스트로크) — 뒤로 당겼다가 밀어침 */
+      o.aRx = -0.60 - pull * 0.22; o.aRz = -0.42; o.eR = -1.18 + pull * 0.82;
+      o.lL = 0.26 + rest * 0.2; o.lR = -0.22 - rest * 0.1; o.lLz = 0.13; o.lRz = -0.13;
+      o.rigY = -0.07 + pulse * 0.012 + rest * 0.05;
+    } else if (state === 'dart') {
+      /* 🎯 다트: 3발 — 팔을 뒤로 당겨 겨냉한 뒤 릴리스 */
+      const cyc = 1.2, start = 0.25;
+      const raw = (stateT - start) / cyc;
+      let wind = 0, rel = 0;
+      if (raw < 0) { wind = 0.3; }
+      else if (raw < 3) {
+        const i = Math.floor(raw), p = raw - i;
+        if (p < 0.42) { wind = p / 0.42; rel = 0; }
+        else if (p < 0.62) { wind = 1; rel = (p - 0.42) / 0.20; }
+        else { const q = (p - 0.62) / 0.38; wind = 1 - q; rel = Math.max(0, 1 - q * 2.2); }
+      } else { const q = Math.min(1, (raw - 3) * 2.2); wind = 0.3 * (1 - q); rel = 0; }
+      o.torsoX = 0.05 + rel * 0.15 + wind * 0.05;
+      o.torsoY = 0.30 * wind - 0.36 * rel + 0.12;
+      o.torsoZ = -0.05 * rel;
+      o.headX = -0.12; o.headY = -0.18 * wind + 0.12 * rel;
+      /* 오른팔(스로잉) */
+      o.aRx = -0.55 - wind * 1.75 + rel * 0.85;
+      o.aRz = -0.82 + wind * 0.5 + rel * 0.35;
+      o.eR = -0.35 - wind * 1.35 + rel * 1.6;
+      /* 왼팔은 과녁을 가리킴 */
+      o.aLx = -1.30 - rel * 0.15; o.aLz = 0.10; o.eL = -0.12;
+      o.lL = 0.16 + rel * 0.12; o.lR = -0.12 - rel * 0.14; o.lLz = 0.08; o.lRz = -0.08;
+      o.rigY = -0.02 + rel * 0.04 + pulse * 0.01;
     } else if (state === 'sit') {
       o.rigY = seatDrop;
       o.lL = -1.46; o.lR = -1.46; o.lLz = 0.1; o.lRz = -0.1;

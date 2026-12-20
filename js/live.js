@@ -1,5 +1,5 @@
 /* ============================================================
-   모두의메타클럽 — 실시간 채팅 (로컬 폴백)
+   FOXY — 실시간 채팅 (로컬 폴백)
    · 같은 기기의 다른 탭·창과 BroadcastChannel + localStorage 로 실시간 공유
    · 혼자일 때도 클러버들의 활기찬 반응을 살짝 들려줌
    · 샴페인 · DJ 샤라웃 · VIP 이벤트에 클러버들이 반응(pushBot)
@@ -43,7 +43,7 @@ export function createChat({ onMessages, t }) {
 
   load();
   if (!messages.length) {
-    push({ id: 'sys1', system: true, text: '🪩 모두의메타클럽에 오신 것을 환영합니다', ts: Date.now() }, false);
+    push({ id: 'sys1', system: true, text: '🦊 FOXY에 오신 것을 환영합니다', ts: Date.now() }, false);
     push({ id: 'bot-seed-1', name: '네온별', text: '이 비트 미쳤다 🔥', ts: Date.now() - 60000 }, false);
     push({ id: 'bot-seed-2', name: '미러볼', text: '미러볼 각도 진짜 예술이다 🪩', ts: Date.now() - 30000 }, false);
   }
