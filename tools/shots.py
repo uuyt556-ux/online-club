@@ -12,7 +12,8 @@ os.makedirs(OUT, exist_ok=True)
 UA_DESK = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
 UA_MOB = 'Mozilla/5.0 (Linux; Android 14; SM-S911N) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/25.0 Chrome/121.0 Mobile Safari/537.36'
 LAUNCH = ['--no-sandbox', '--disable-dev-shm-usage', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
-          '--disable-gpu-watchdog', '--disable-gpu-process-crash-limit', '--disable-renderer-backgrounding', '--ignore-gpu-blocklist', '--renderer-process-limit=1', '--num-raster-threads=1', '--no-zygote', '--disable-features=AudioServiceOutOfProcess']
+          '--disable-gpu-watchdog', '--disable-gpu-process-crash-limit', '--disable-renderer-backgrounding', '--ignore-gpu-blocklist', '--renderer-process-limit=1', '--num-raster-threads=1', '--no-zygote', '--disable-features=AudioServiceOutOfProcess', '--in-process-gpu']
+LAUNCH_ALT = LAUNCH + ['--single-process']
 
 
 class H:
@@ -73,9 +74,9 @@ SHOTS = [
     ('17_toast', 'desk', "h.tele(-0.4, -13.0, 0, (-0.4, 0.15, 6.4)); h.click('#btnToast'); h.wait(0.8)"),
     ('18_champagne_modal', 'desk', "h.tele(0, -12.5, 0, (0, 0.22, 8)); h.click('#btnChampagne'); h.wait(0.5)"),
     ('19_champagne_pay_modal', 'desk', "h.tele(0, -12.5, 0, (0, 0.22, 8)); h.click('#btnChampagne'); h.wait(0.4); h.fill('#champagneName', '원철대표'); h.fill('#champagneMsg', '오늘 밤 다 같이 신나게 놀자!'); h.click('#btnPayChampagne'); h.wait(0.45)"),
-    ('20_champagne_burst', 'desk', "h.tele(0, -12.5, 0, (0, 0.2, 11.5)); h.wait(0.4); h.click('#btnChampagne'); h.wait(0.3); h.fill('#champagneName', '원철대표'); h.fill('#champagneMsg', '오늘 밤 다 같이 신나게 놀자!'); h.click('#btnPayChampagne'); h.wait(0.35); h.js(\"document.getElementById('btnPayConfirm').click()\"); h.wait_banner('champagne'); h.wait(0.4)"),
+    ('20_champagne_burst', 'desk', "h.tele(0, -12.5, 0, (0, 0.17, 11.0)); h.wait(0.4); h.click('#btnChampagne'); h.wait(0.3); h.fill('#champagneName', '원철대표'); h.fill('#champagneMsg', '오늘 밤 다 같이 신나게 놀자!'); h.click('#btnPayChampagne'); h.wait(0.35); h.js(\"document.getElementById('btnPayConfirm').click()\"); h.wait_banner('champagne'); h.wait(0.4)"),
     ('21_shoutout_modal', 'desk', "h.tele(0, -12.5, 0, (0, 0.22, 8)); h.click('#btnShoutout'); h.wait(0.4); h.fill('#shoutoutName', '비트마스터'); h.fill('#shoutoutMsg', '다음 곡은 신나는 하우스로 틀어 주세요!'); h.wait(0.3)"),
-    ('22_shoutout_led', 'desk', "h.tele(0, -8.0, 0, (0, 0.1, 10.5)); h.wait(0.4); h.click('#btnShoutout'); h.wait(0.3); h.fill('#shoutoutName', '비트마스터'); h.fill('#shoutoutMsg', '다음 곡은 신나는 하우스로 틀어 주세요!'); h.click('#btnPayShoutout'); h.wait(0.35); h.js(\"document.getElementById('btnPayConfirm').click()\"); h.wait_banner('shoutout'); h.wait(0.35)"),
+    ('22_shoutout_led', 'desk', "h.tele(0, -17.6, 0, (0, 0.06, 6.6)); h.wait(0.4); h.click('#btnShoutout'); h.wait(0.3); h.fill('#shoutoutName', '비트마스터'); h.fill('#shoutoutMsg', '다음 곡은 신나는 하우스로 틀어 주세요!'); h.click('#btnPayShoutout'); h.wait(0.35); h.js(\"document.getElementById('btnPayConfirm').click()\"); h.wait_banner('shoutout'); h.wait(0.35)"),
     ('23_vip_modal', 'desk', "h.tele(-7.4, -11.5, 1.57, (1.57, 0.2, 9)); h.click('#btnVip'); h.wait(0.5)"),
     ('24_vip_glory', 'desk', "h.tele(-7.6, -11.5, 1.57, (1.57, 0.16, 10.5)); h.wait(0.4); h.click('#btnVip'); h.wait(0.3); h.js(\"document.querySelectorAll('#vipAmountGrid .amount-btn')[2].click()\"); h.fill('#vipName', '원철대표'); h.fill('#vipWish', '우리 팀 오늘 밤 최고!'); h.click('#btnPayVip'); h.wait(0.35); h.js(\"document.getElementById('btnPayConfirm').click()\"); h.wait_banner('champagne'); h.wait(0.5)"),
     ('25_cheer_board_after', 'desk', "h.tele(10.2, 7.6, -1.57, (-1.57, 0.1, 10.5)); h.wait(0.4); h.click('#btnChampagne'); h.wait(0.3); h.fill('#champagneName', '원철대표'); h.fill('#champagneMsg', '오늘 밤 다 같이 신나게 놀자!'); h.click('#btnPayChampagne'); h.wait(0.3); h.js(\"document.getElementById('btnPayConfirm').click()\"); h.wait_banner('champagne'); h.wait(0.8)"),
@@ -86,6 +87,12 @@ SHOTS = [
     ('30_chat', 'desk', "h.tele(0, 30, 0, (0, 0.2, 7)); h.click('#btnChat'); h.wait(0.5); h.fill('#chatInput', '오늘 클럽 분위기 최고예요!'); h.js(\"document.getElementById('btnChatSend').click()\"); h.wait(1.9)"),
     ('31_english_plaza', 'desk', "h.click('#btnLang'); h.wait(2.5); h.tele(0, 27.5, 0, (0, 0.14, 9.5)); h.wait(0.7)"),
     ('32_english_stage', 'desk', "h.click('#btnLang'); h.wait(2.5); h.tele(0, -8.0, 0, (0, 0.1, 10.5)); h.click('#btnTrack'); h.wait(1.3)"),
+    ('05_dance_floor_wide', 'desk', "h.tele(0, -1.0, 0, (0, 0.2, 11.5)); h.wait(0.8)"),
+    ('06_stage_dj', 'desk', "h.tele(0, -15.2, 0, (0, 0.08, 8.0)); h.wait(0.8)"),
+    ('07_stage_mid', 'desk', "h.tele(0, -11.0, 0, (0.05, 0.14, 11)); h.wait(0.8)"),
+    ('09_bar_wide', 'desk', "h.tele(6.0, -7.0, -1.0, (-1.0, 0.2, 11)); h.wait(0.8)"),
+    ('13_cheer_board', 'desk', "h.tele(10.2, 7.6, -1.57, (-1.57, 0.1, 10.5)); h.wait(0.8)"),
+    ('29_settings', 'desk', "h.tele(0, 30, 0, (0, 0.2, 7)); h.click('#btnProfile'); h.wait(0.5)"),
     ('m01_mobile_start', 'mob', "h.wait(0.9)"),
     ('m02_mobile_hall', 'mob', "h.tele(0, 13.4, 0, (0, 0.16, 9.5)); h.wait(0.7)"),
     ('m03_mobile_dance', 'mob', "h.tele(0, -10.5, 0, (0, 0.18, 8)); h.click('#btnDance2'); h.wait(0.9)"),
@@ -105,7 +112,7 @@ class Runner:
         self.browser = None
 
     def ensure(self):
-        for attempt in range(8):
+        for attempt in range(10):
             if self.browser:
                 try:
                     if self.browser.is_connected():
@@ -116,11 +123,16 @@ class Runner:
                 except Exception: pass
                 self.browser = None
             try:
-                self.browser = self.pw.chromium.launch(headless=True, args=LAUNCH)
+                try:
+                    load = float(open('/proc/loadavg').read().split()[0])
+                except Exception:
+                    load = 0.0
+                use_alt = (attempt < 7) if load > 5.0 else (attempt >= 7)
+                self.browser = self.pw.chromium.launch(headless=True, args=(LAUNCH_ALT if use_alt else LAUNCH))
                 return True
             except Exception as e:
                 print('  launch retry', attempt, str(e)[:70].replace('\n', ' '), flush=True)
-                time.sleep(1.5 + attempt * 0.8)
+                time.sleep(1.2 + (attempt % 4) * 0.8)
         return False
 
     def shot(self, name, mode, body):

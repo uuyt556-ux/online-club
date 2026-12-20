@@ -9,7 +9,8 @@ os.makedirs(OUT, exist_ok=True)
 UA_DESK = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
 UA_MOB = 'Mozilla/5.0 (Linux; Android 14; SM-S911N) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/25.0 Chrome/121.0 Mobile Safari/537.36'
 LAUNCH = ['--no-sandbox', '--disable-dev-shm-usage', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
-          '--disable-gpu-watchdog', '--disable-gpu-process-crash-limit', '--disable-renderer-backgrounding', '--ignore-gpu-blocklist', '--renderer-process-limit=1', '--num-raster-threads=1', '--no-zygote', '--disable-features=AudioServiceOutOfProcess']
+          '--disable-gpu-watchdog', '--disable-gpu-process-crash-limit', '--disable-renderer-backgrounding', '--ignore-gpu-blocklist', '--renderer-process-limit=1', '--num-raster-threads=1', '--no-zygote', '--disable-features=AudioServiceOutOfProcess', '--in-process-gpu']
+LAUNCH_ALT = LAUNCH + ['--single-process']
 
 REPORT_PATH = os.path.join(OUT, '_report.json')
 if os.path.exists(REPORT_PATH) and ONLY:
@@ -144,15 +145,25 @@ def save_report():
         pass
 
 
+def host_load():
+    try:
+        return float(open('/proc/loadavg').read().split()[0])
+    except Exception:
+        return 0.0
+
+
 def launch_browser():
     last = None
-    for attempt in range(10):
+    alt_first = host_load() > 5.0
+    for attempt in range(12):
+        use_alt = (attempt < 8) if alt_first else (attempt >= 8)
+        args = LAUNCH_ALT if use_alt else LAUNCH
         try:
-            b = _pw.chromium.launch(headless=True, args=LAUNCH)
+            b = _pw.chromium.launch(headless=True, args=args)
             return b
         except Exception as e:
             last = e
-            time.sleep(1.5 + attempt * 0.7)
+            time.sleep(1.2 + (attempt % 4) * 0.8)
     raise last
 
 
@@ -179,8 +190,9 @@ def sec(name, fn, kind='desktop', retries=3):
                 try: browser.close()
                 except Exception: pass
             if err is None:
+                report['errors'] = [e for e in report['errors'] if not str(e).startswith(name)]
                 break
-            retriable = any(k in err for k in ('captureScreenshot', 'Target', 'closed', 'pause', 'ctxLost', 'Timeout', 'crash'))
+            retriable = any(k in err for k in ('captureScreenshot', 'Target', 'closed', 'pause', 'ctxLost', 'Timeout', 'crash', 'new thread'))
             if retriable and attempt < retries:
                 print('  retry', attempt + 1, name, '-', err[:100].replace('\n', ' '), flush=True)
                 time.sleep(1.5 + attempt)
@@ -340,7 +352,7 @@ def desktop_sections():
         check('champagne_paid', st['champagnes'] == 1 and st['vibe'] == v0 + 25 and st['avatarState'] == 'toast', f"champagnes={st['champagnes']} vibe {v0}->{st['vibe']} state={st['avatarState']}")
         wd = h.wait_banner('champagne')
         check('champagne_effects', wd['rain'] and wd['laserBurst'] and wd.get('activeBanner') == 'champagne', json.dumps(wd))
-        h.tele(0, -12.5, 0, (0, 0.2, 11.5)); h.wait(0.45)
+        h.tele(0, -12.5, 0, (0, 0.17, 11.0)); h.wait(0.45)
         h.shot('20_champagne_burst', 0.15)
         # 새로고침 후 보존
         h.reload()
@@ -368,7 +380,7 @@ def desktop_sections():
         wd = h.wait_banner('shoutout')
         st = h.state()
         check('shoutout_paid', st['shoutouts'] == 1 and st['vibe'] == v0 + 20 and wd.get('activeBanner') == 'shoutout', f"shoutouts={st['shoutouts']} vibe {v0}->{st['vibe']} banner={wd.get('activeBanner')}")
-        h.tele(0, -8.0, 0, (0, 0.1, 10.5)); h.wait(0.5)
+        h.tele(0, -17.6, 0, (0, 0.06, 6.6)); h.wait(0.5)
         h.shot('22_shoutout_led', 0.2)
         h.reload()
         st = h.state()

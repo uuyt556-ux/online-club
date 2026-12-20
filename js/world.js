@@ -1075,11 +1075,12 @@ export function buildWorld(scene) {
     const c = new THREE.Color();
     for (let i = 0; i < sys.count; i++) {
       sys.pos[i * 3] = P.x0 + Math.random() * (P.x1 - P.x0);
-      sys.pos[i * 3 + 1] = P.y + Math.random() * 1.5;
+      /* 시작부터 플로어 전체 높이에 흩뿌려 샤워가 즉시 보이게 */
+      sys.pos[i * 3 + 1] = 2.0 + Math.random() * (P.y - 1.8);
       sys.pos[i * 3 + 2] = P.z0 + Math.random() * (P.z1 - P.z0);
-      sys.vel[i * 3] = (Math.random() - 0.5) * 1.6;
-      sys.vel[i * 3 + 1] = -(2.2 + Math.random() * 3.4);
-      sys.vel[i * 3 + 2] = (Math.random() - 0.5) * 1.6;
+      sys.vel[i * 3] = (Math.random() - 0.5) * 1.8;
+      sys.vel[i * 3 + 1] = -(3.4 + Math.random() * 4.0);
+      sys.vel[i * 3 + 2] = (Math.random() - 0.5) * 1.8;
       c.set(palette[Math.floor(Math.random() * palette.length)]);
       sys.colArr[i * 3] = c.r; sys.colArr[i * 3 + 1] = c.g; sys.colArr[i * 3 + 2] = c.b;
     }
