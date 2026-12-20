@@ -77,6 +77,12 @@ class H:
         self.js('window.__club.pause(false)')
         if last is not None: raise last
         if (self.prefix + name) not in report['shots']: report['shots'].append(self.prefix + name)
+    def direct_shot(self, name, wait=0.2):
+        if os.environ.get('NOSHOT') == '1':
+            time.sleep(0.2); return
+        time.sleep(wait)
+        self.page.screenshot(path=os.path.join(OUT, self.prefix + name + '.png'), timeout=60000)
+        if (self.prefix + name) not in report['shots']: report['shots'].append(self.prefix + name)
     def click(self, sel):
         self.page.click(sel, timeout=10000)
     def jclick(self, sel):
@@ -380,8 +386,11 @@ def desktop_sections():
         wd = h.wait_banner('shoutout')
         st = h.state()
         check('shoutout_paid', st['shoutouts'] == 1 and st['vibe'] == v0 + 20 and wd.get('activeBanner') == 'shoutout', f"shoutouts={st['shoutouts']} vibe {v0}->{st['vibe']} banner={wd.get('activeBanner')}")
-        h.tele(0, -17.6, 0, (0, 0.06, 6.6)); h.wait(0.5)
-        h.shot('22_shoutout_led', 0.2)
+        # 춤·음표가 잦아든 뒤 무대 LED 배너를 멈추지 않고 그대로 촬영 (배너 유지 10초)
+        h.wait_state(lambda s: s['avatarState'] == 'idle', 8.0)
+        h.wait(2.3)
+        h.tele(0, -18.0, 0, (0, 0.05, 6.0)); h.wait(0.5)
+        h.direct_shot('22_shoutout_led', 0.15)
         h.reload()
         st = h.state()
         check('shoutout_persist', st['shoutouts'] == 1 and st['vibe'] == v0 + 20, f"shoutouts={st['shoutouts']} vibe={st['vibe']}")

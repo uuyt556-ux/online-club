@@ -1193,9 +1193,12 @@ export function buildWorld(scene) {
       if (tw < w - 80) {
         g.textAlign = 'center'; g.fillText(msg, w / 2, 282);
       } else {
-        const span = tw + w + 80;
-        const x = w + 40 - ((age * 160) % span);
+        /* 끊김 없이 순환하는 마퀴 (사본 2개를 이어 그려 메시지가 항상 화면에 보임) */
+        const span = tw + w + 120;
+        const x = w + 60 - ((age * 150) % span);
+        g.textAlign = 'left';
         g.fillText(msg, x, 282);
+        g.fillText(msg, x + span, 282);
       }
       g.shadowBlur = 0; g.textAlign = 'center';
       g.fillStyle = '#ff8fd0'; g.font = '700 26px "Noto Sans KR", sans-serif';
